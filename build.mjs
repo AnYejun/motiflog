@@ -134,9 +134,10 @@ ${alt}
 <body class="${bodyClass}">
 <header class="site-header">
   <div class="wrap header-inner">
-    <div class="brand-row"><a class="brand" href="${url(`/${lang}/`)}">${MARK}<span>${cfg.name}</span></a>${cfg.github ? `<a class="gh" href="${cfg.github}" target="_blank" rel="noopener" aria-label="GitHub">${GH}</a>` : ''}</div>
+    <a class="brand" href="${url(`/${lang}/`)}">${MARK}<span>${cfg.name}</span></a>
     <nav class="nav">
       ${cfg.nav.map((k) => `<a href="${url(`/${lang}/${k}/`)}" ${active === k ? 'aria-current="page"' : ''}>${esc(L.nav[k] || k)}</a>`).join('\n      ')}
+      ${cfg.github ? `<a class="gh-btn" href="${cfg.github}" target="_blank" rel="noopener" data-repo="${esc(cfg.github.replace(/^https:\/\/github\.com\//, ''))}" aria-label="GitHub">${GH}<span class="gh-stars">GitHub</span></a>` : ''}
       <a class="pill" href="${ctaHref(lang)}">${L.cta}</a>
       <details class="lang"><summary>${L.label}<svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><div class="lang-menu">${langItems}</div></details>
       <button class="theme-toggle" type="button" aria-label="${L.theme}">${SUN}</button>
@@ -226,6 +227,8 @@ async function landingPage(lang, posts) {
     .replaceAll('{{base}}', url(`/${lang}`))
     .replaceAll('{{lang}}', lang)
     .replaceAll('{{mark}}', MARK)
+    .replaceAll('{{github}}', cfg.github || '#')
+    .replaceAll('{{gh}}', GH)
     .replaceAll('{{posts}}', `<div class="grid">${posts.slice(0, 3).map((p) => card(p, lang)).join('')}</div>`);
   return layout({ lang, title: '', desc: L.heroSub, path: '/', body: html, bodyClass: 'home landing',
     head: `<link rel="stylesheet" href="${url('/assets/landing.css')}">` });

@@ -138,3 +138,5 @@
   .lp-show .lp-screen { min-height: 240px; }
   .lp-cta { margin: 100px 8px 0; border-radius: 28px; padding: 80px 20px; }
 }
+.lp-under { margin: 26px 0 0; font-size: 15px; opacity: 0; animation: word 1.2s var(--ease-out) 1s forwards; pointer-events: auto; }
+.lp-under .lp-ghost { color: var(--muted); }

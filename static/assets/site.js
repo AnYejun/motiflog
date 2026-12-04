@@ -91,3 +91,17 @@ const header = document.querySelector('.site-header');
 const onScroll = () => header?.classList.toggle('scrolled', scrollY > 8);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
+
+// GitHub button: live star count (cached for the session)
+document.querySelectorAll('.gh-btn[data-repo]').forEach(async (a) => {
+  const repo = a.dataset.repo, key = 'stars:' + repo, out = a.querySelector('.gh-stars');
+  const show = (n) => { if (n > 0) { out.textContent = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n); a.classList.add('has-stars'); } };
+  const cached = sessionStorage.getItem(key);
+  if (cached !== null) return show(+cached);
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}`);
+    if (!r.ok) return;
+    const n = (await r.json()).stargazers_count || 0;
+    sessionStorage.setItem(key, n); show(n);
+  } catch {}
+});
