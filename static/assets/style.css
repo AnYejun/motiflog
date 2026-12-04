@@ -695,3 +695,16 @@ kbd { font: 500 .82em "JetBrains Mono", monospace; padding: .18em .5em; border-r
 .proj b { display: block; font-size: 19px; letter-spacing: -.02em; margin: 6px 0 4px; }
 .proj p { margin: 0 !important; font-size: 15px; line-height: 1.65; color: var(--muted); }
 @media (max-width: 620px) { .profile { grid-template-columns: 1fr; gap: 20px; } .avatar { width: 96px; height: 96px; } }
+
+/* rounded graphics */
+.ub-t { border-radius: 999px; padding: 8px 13px; }
+.seg, .seg button { border-radius: 999px; }
+.lv-bar, .lv-bar i { border-radius: 999px; }
+.tk { border-radius: 12px; }
+input[type="range"]::-webkit-slider-thumb { border-radius: 50%; }
+
+/* LaTeX */
+.prose .math { font-family: inherit; color: var(--fg); margin: 28px 0; overflow-x: auto; overflow-y: hidden; }
+.prose .katex-display { margin: 0; }
+.prose .katex { font-size: 1.12em; }
+.lv-formula .katex { font-size: 1.05em; color: var(--fg); }

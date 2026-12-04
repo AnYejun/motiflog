@@ -114,6 +114,13 @@ function headerLink(lang) {
   return `<a class="gh-btn kit-btn" href="${cfg.kit.url}${cfg.kit.url.includes('github.io') ? `/${lang}/` : ''}">${MOTIFLOG}<span>${esc(cfg.kit.name)}</span></a>`;
 }
 
+// LaTeX: $$…$$ for display, \(…\) inline — rendered by KaTeX, loaded only on pages that use it
+const KATEX = `
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\\\(',right:'\\\\)',display:false}],throwOnError:false})});</script>`;
+
 function layout({ lang, title, desc, path: p, body, active = '', bodyClass = '', head = '' }) {
   const L = cfg.langs[lang];
   const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${cfg.url}/${l}${p}">`).join('');
@@ -138,7 +145,7 @@ ${alt}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${url('/assets/style.css')}">${head}
+<link rel="stylesheet" href="${url('/assets/style.css')}">${head}${/\$\$|\\\(|data-illus="leverage"/.test(body) ? KATEX : ''}
 <script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();</script>
 </head>
 <body class="${bodyClass}">
