@@ -1,6 +1,6 @@
 # Motiflog
 
-**링크 하나로, 만지며 읽는 블로그.** One link. A blog you can touch.
+**링크 하나로, 나만의 블로그.** One link. Your own blog.
 
 Motiflog는 움직이는 삽화(interactive illustration)를 넣을 수 있는 무료 블로그 키트예요. 설치 없이 GitHub에서 5분이면 한국어·영어 블로그가 생겨요.
 Motiflog is a free, dependency-free blog kit with illustrations you can drag, type into and play with. Korean + English, deployed free on GitHub Pages.

@@ -26,12 +26,12 @@
         "guide": "안내서"
       },
       "cta": "최신 글 읽기",
-      "heroTitle": "만지며 읽는 글.",
+      "heroTitle": "생각을 그림으로.",
       "heroSub": "{owner}의 블로그. 움직이는 삽화와 함께 생각을 적습니다.",
       "heroNote": "한국어 · English",
       "latest": "최신 글",
       "all": "모든 글",
-      "blogDesc": "만지며 읽는 블로그입니다. 직접 움직여볼 수 있는 삽화와 함께 글을 씁니다.",
+      "blogDesc": "생각을 그림으로 풀어내는 블로그입니다. 움직이는 삽화와 함께 글을 씁니다.",
       "back": "블로그",
       "more": "다른 글",
       "kinds": {
@@ -40,7 +40,7 @@
         "tech": "기술 노트",
         "essay": "에세이"
       },
-      "footer": "만지며 읽는 블로그.",
+      "footer": "생각을 그림으로 쓰는 블로그.",
       "source": "소스 코드",
       "theme": "테마 전환",
       "interactive": "인터랙티브",
@@ -60,12 +60,12 @@
         "guide": "Guide"
       },
       "cta": "Read the latest",
-      "heroTitle": "Writing you can touch.",
+      "heroTitle": "Thinking, illustrated.",
       "heroSub": "{owner}'s blog — ideas, with illustrations that move.",
       "heroNote": "English · 한국어",
       "latest": "Latest",
       "all": "All posts",
-      "blogDesc": "A blog you read with your hands, with illustrations you can play with.",
+      "blogDesc": "A blog of ideas, illustrated — with pictures that move.",
       "back": "Blog",
       "more": "More posts",
       "kinds": {
@@ -74,7 +74,7 @@
         "tech": "Technical note",
         "essay": "Essay"
       },
-      "footer": "A blog you read with your hands.",
+      "footer": "A blog of ideas, illustrated.",
       "source": "Source",
       "theme": "Toggle theme",
       "interactive": "Interactive",
@@ -99,19 +99,19 @@
     "langs": {
       "ko": {
         "cta": "템플릿으로 시작하기",
-        "heroTitle": "링크 하나로, 만지며 읽는 블로그.",
+        "heroTitle": "링크 하나로, 나만의 블로그.",
         "heroSub": "Motiflog는 Motif가 만든 무료 블로그 키트예요. 움직이는 삽화를 넣을 수 있고, 설치 없이 GitHub에서 5분이면 내 블로그가 생겨요.",
         "heroNote": "<a href=\"guide/\">안내서 읽기 →</a>",
         "latest": "예시 글",
-        "footer": "Motiflog — 만지며 읽는 블로그 키트. 무료 · 오픈소스 (MIT)."
+        "footer": "Motiflog — 움직이는 삽화가 있는 블로그 키트. 무료 · 오픈소스 (MIT)."
       },
       "en": {
         "cta": "Use this template",
-        "heroTitle": "One link. A blog you can touch.",
+        "heroTitle": "One link. Your own blog.",
         "heroSub": "Motiflog is a free blog kit from the makers of Motif, with illustrations that move. No installs — your own blog on GitHub in five minutes.",
         "heroNote": "<a href=\"guide/\">Read the guide →</a>",
         "latest": "Example posts",
-        "footer": "Motiflog — a blog kit you read with your hands. Free and open source (MIT)."
+        "footer": "Motiflog — a blog kit with illustrations that move. Free and open source (MIT)."
       }
     }
   }
