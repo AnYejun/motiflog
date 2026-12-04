@@ -71,6 +71,9 @@ const GH = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" 
 // Motiflog mark: a folded gathering of pages
 const MOTIFLOG = `<svg class="motiflog" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.6 4.4 3.5 5v12.5c3.1-.6 6-.2 8.5 1.5 2.5-1.7 5.4-2.1 8.5-1.5V5c-3.1-.6-6-.2-8.5 1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.5V19" stroke="currentColor" stroke-width="1.7"/></svg>`;
 
+const CHEV = `<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const FEED = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4a8 8 0 0 1 8 8M4 7.5A4.5 4.5 0 0 1 8.5 12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4.6" cy="11.4" r="1.2" fill="currentColor"/></svg>`;
+
 function thumb(post, lang) {
   const tag = esc(post[lang]?.tag || '');
   const t = post.thumb;
@@ -104,6 +107,13 @@ function card(post, lang) {
   </a>`;
 }
 
+// top-right link: Motiflog for blogs, GitHub (with stars) for the kit's own site ("headerLink": "github")
+function headerLink(lang) {
+  if (cfg.headerLink === 'github')
+    return cfg.github ? `<a class="gh-btn" href="${cfg.github}" target="_blank" rel="noopener" data-repo="${esc(cfg.github.replace(/^https:\/\/github\.com\//, ''))}" aria-label="GitHub">${GH}<span class="gh-stars">GitHub</span></a>` : '';
+  return `<a class="gh-btn kit-btn" href="${cfg.kit.url}${cfg.kit.url.includes('github.io') ? `/${lang}/` : ''}">${MOTIFLOG}<span>${esc(cfg.kit.name)}</span></a>`;
+}
+
 function layout({ lang, title, desc, path: p, body, active = '', bodyClass = '', head = '' }) {
   const L = cfg.langs[lang];
   const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${cfg.url}/${l}${p}">`).join('');
@@ -112,7 +122,7 @@ function layout({ lang, title, desc, path: p, body, active = '', bodyClass = '',
   ).join('');
   const fullTitle = title ? `${title} — ${cfg.name}` : cfg.name;
   return `<!DOCTYPE html>
-<html lang="${lang}" data-theme="dark" data-accent="${cfg.accent || 'mono'}">
+<html lang="${lang}" data-theme="${cfg.theme || 'dark'}" data-accent="${cfg.accent || 'color'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -137,7 +147,7 @@ ${alt}
     <a class="brand" href="${url(`/${lang}/`)}">${MARK}<span>${cfg.name}</span></a>
     <nav class="nav">
       ${cfg.nav.map((k) => `<a href="${url(`/${lang}/${k}/`)}" ${active === k ? 'aria-current="page"' : ''}>${esc(L.nav[k] || k)}</a>`).join('\n      ')}
-      ${cfg.github ? `<a class="gh-btn" href="${cfg.github}" target="_blank" rel="noopener" data-repo="${esc(cfg.github.replace(/^https:\/\/github\.com\//, ''))}" aria-label="GitHub">${GH}<span class="gh-stars">GitHub</span></a>` : ''}
+      ${headerLink(lang)}
       <a class="pill" href="${ctaHref(lang)}">${L.cta}</a>
       <details class="lang"><summary>${L.label}<svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><div class="lang-menu">${langItems}</div></details>
       <button class="theme-toggle" type="button" aria-label="${L.theme}">${SUN}</button>
@@ -161,63 +171,15 @@ ${body}
 }
 
 // ---------- pages ----------
-function heroEditor(lang, posts) {
-  const L = cfg.langs[lang];
-  const code = [
-    `<span class="cm">${esc(L.editorComment)}</span>`,
-    `<span class="kw">const</span> words = prompt.<span class="fn">split</span>(<span class="st">' '</span>)`,
-    `<span class="kw">for</span> (<span class="kw">const</span> w <span class="kw">of</span> words) {`,
-    `  <span class="fn">block</span>(w, { warm: <span class="kw">true</span> })`,
-    `}`,
-    `<span class="fn">draw</span>(<span class="fn">attention</span>(words))`,
-  ];
-  // visual width in `ch` (CJK glyphs are ~1.7ch wide in a mono font fallback)
-  const lens = code.map((c) =>
-    Math.ceil([...c.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, 'x')].reduce((s, ch) => s + (/[ㄱ-힝]/.test(ch) ? 1.7 : 1), 0))
-  );
-  const lines = code
-    .map((c, i) => `<div class="code-line"><span class="no">${i + 1}</span><span class="type" style="--n:${lens[i]};--d:${i}">${c}</span></div>`)
-    .join('');
-  const list = posts.slice(0, 4).map((p, i) => `<a href="${url(`/${lang}/blog/${p.slug}/`)}" class="${i === 0 ? 'on' : ''}">${esc(p[lang]?.title)}</a>`).join('');
-  return `<div class="app-window" aria-hidden="false">
-    <div class="aw-side">
-      <div class="aw-dots"><i></i><i></i><i></i></div>
-      <p class="aw-label">${L.editorPosts}</p>
-      <nav class="aw-list">${list}</nav>
-    </div>
-    <div class="aw-main">
-      <div class="aw-bar">${MARK}<b>${cfg.name}</b><span class="mono">words.js</span></div>
-      <div class="aw-code mono">${lines}</div>
-    </div>
-    <div class="aw-prev">
-      <div class="aw-bar"><b>${L.editorPreview}</b></div>
-      <div class="aw-blocks"><i style="--w:3"></i><i style="--w:1.6"></i><i style="--w:2.6"></i><i style="--w:1.4"></i><i style="--w:3.2"></i><i style="--w:2"></i><i style="--w:1.4"></i><i style="--w:2.4"></i></div>
-    </div>
-  </div>`;
-}
-
 function homePage(lang, posts) {
-  const L = cfg.langs[lang];
-  const body = `
-<section class="hero">
-  <div class="hero-field" data-illus="field"></div>
-  <div class="hero-content">
-    <div class="hero-mark">${MARK}</div>
-    <h1>${esc(L.heroTitle)}</h1>
-    <p class="hero-sub">${esc(L.heroSub)}</p>
-    <div class="hero-actions"><a class="pill big" href="${cfg.cta ? ctaHref(lang) : '#latest'}">${L.cta}</a><span>${L.heroNote}</span></div>
-  </div>
-  ${heroEditor(lang, posts)}
-</section>
-${posts.length ? `<section class="wrap narrow section" id="latest">
-  <p class="eyebrow">${L.latest}</p>
+  const body = `<section class="wrap narrow section top" id="latest">
   <div class="grid">${posts.map((p) => card(p, lang)).join('')}</div>
-</section>` : ''}`;
+</section>`;
   return layout({ lang, title: '', path: '/', body, bodyClass: 'home' });
 }
 
 // Optional landing page: content/landing/<lang>.html replaces the home page when `"landing": true`.
-// Inside it, {{cta}} {{base}} {{lang}} {{posts}} are filled in.
+// Inside it, {{cta}} {{base}} {{lang}} {{posts}} {{mark}} {{motiflog}} {{chev}} {{feed}} {{github}} {{gh}} are filled in.
 async function landingPage(lang, posts) {
   const L = cfg.langs[lang];
   let html = await fs.readFile(path.join(ROOT, 'content/landing', `${lang}.html`), 'utf8').catch(() => null);
@@ -227,6 +189,9 @@ async function landingPage(lang, posts) {
     .replaceAll('{{base}}', url(`/${lang}`))
     .replaceAll('{{lang}}', lang)
     .replaceAll('{{mark}}', MARK)
+    .replaceAll('{{motiflog}}', MOTIFLOG)
+    .replaceAll('{{chev}}', CHEV)
+    .replaceAll('{{feed}}', FEED)
     .replaceAll('{{github}}', cfg.github || '#')
     .replaceAll('{{gh}}', GH)
     .replaceAll('{{posts}}', `<div class="grid">${posts.slice(0, 3).map((p) => card(p, lang)).join('')}</div>`);
@@ -236,13 +201,7 @@ async function landingPage(lang, posts) {
 
 function blogPage(lang, posts) {
   const L = cfg.langs[lang];
-  const body = `
-<section class="wrap narrow page-head">
-  <h1>${L.nav.blog}</h1>
-  <p class="lead">${esc(L.blogDesc)}</p>
-</section>
-<section class="wrap narrow section" id="latest">
-  <p class="eyebrow">${L.latest}</p>
+  const body = `<section class="wrap narrow section top" id="latest">
   <div class="grid">${posts.map((p) => card(p, lang)).join('')}</div>
 </section>`;
   return layout({ lang, title: L.nav.blog, desc: L.blogDesc, path: '/blog/', body, active: 'blog' });

@@ -706,4 +706,117 @@ function deploy(fig, lang) {
   onVisible(st, (v) => { if (v && !seen) { seen = true; setTimeout(play, 400); } });
 }
 
-export const illustrations = { field, codex, tokens, line, topology, leverage, deploy };
+/* ------------------------------------------------------------------ */
+/* dots — dotted particle drawings: wave · rings · grid · surface      */
+/* used for post cards, post bands and the hero. data-variant picks.   */
+/* ------------------------------------------------------------------ */
+function dots(el) {
+  const variant = el.dataset.variant || 'wave';
+  const c = document.createElement('canvas');
+  c.setAttribute('aria-hidden', 'true');
+  el.appendChild(c);
+  const ctx = c.getContext('2d');
+  let W = 0, H = 0, A, B, running = false, raf, last = 0;
+  const m = { x: -9999, y: -9999, sx: -9999, sy: -9999 };
+  const seed = [...(el.closest('a')?.getAttribute('href') || variant)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const rnd = (i) => { const x = Math.sin(i * 12.9898 + seed * 0.001) * 43758.5453; return x - Math.floor(x); };
+  const dark = el.hasAttribute('data-dark');
+  const colors = () => { A = dark ? '#6d8bff' : (css('--dot-a') || '#2f5bff'); B = dark ? '#ff5a4a' : (css('--dot-b') || '#ef4444'); };
+  colors();
+  document.addEventListener('themechange', () => { colors(); if (!running) draw(0); });
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = el.clientWidth; H = el.clientHeight;
+    if (!W || !H) return;
+    c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw(last);
+  }
+  new ResizeObserver(resize).observe(el);
+  const host = el.closest('a, section, figure, .post') || el;
+  host.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; });
+  host.addEventListener('pointerleave', () => { m.x = m.y = -9999; });
+
+  // one dot, nudged up near the pointer
+  const dot = (x, y, a, size = 1.25) => {
+    const dx = x - m.sx, dy = y - m.sy, d2 = dx * dx + dy * dy;
+    if (d2 < 22000) y -= 16 * Math.exp(-d2 / 5000);
+    ctx.globalAlpha = Math.min(1, dark ? a * 1.5 : a);
+    ctx.fillRect(x, y, size, size);
+  };
+
+  const draw = (T) => {
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+    if (m.x < -999) { m.sx = m.sy = -9999; } else if (m.sx < -999) { m.sx = m.x; m.sy = m.y; } else { m.sx = lerp(m.sx, m.x, 0.12); m.sy = lerp(m.sy, m.y, 0.12); }
+    const t = T / 1000;
+    if (variant === 'wave') {
+      const x0 = W * 0.28, K = 26;
+      for (let r = 0; r < 2; r++) for (let k = 0; k < K; k++) {
+        ctx.fillStyle = k % 6 === 3 ? B : A;
+        const base = k % 6 === 3 ? 0.55 : 0.5;
+        for (let x = x0; x < W; x += 4) {
+          const u = (x - x0) / (W - x0), env = Math.pow(Math.sin(u * Math.PI), 0.9);
+          const y = H / 2 + Math.sin(u * 7.2 + t * 0.45 + r * 2.6 + k * 0.045) * H * 0.26 * env + (k - K / 2) * (1.3 + r * 0.6) * env;
+          dot(x, y, base * (0.35 + 0.65 * env));
+        }
+      }
+    } else if (variant === 'rings') {
+      const cx = W * 0.72, cy = H * 0.6;
+      for (let i = 0; i < 20; i++) {
+        const br = 1 + 0.025 * Math.sin(t * 0.8 - i * 0.35);
+        const rx = (10 + Math.pow(i, 1.35) * 8) * br, ry = rx * 0.42, n = Math.max(24, Math.floor(rx * 0.9));
+        ctx.fillStyle = i === 3 || i === 4 || i === 11 ? B : A;
+        const fade = 1 - i / 22;
+        for (let j = 0; j < n; j++) {
+          if (i > 8 && rnd(i * 999 + j) < 0.35) continue;
+          const a = (j / n) * Math.PI * 2 + i * 0.07;
+          dot(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 0.6 * fade + 0.1);
+        }
+      }
+    } else if (variant === 'grid') {
+      const vx = W * 0.62, vy = H * 0.12;
+      ctx.fillStyle = A;
+      for (let j = 0; j <= 22; j++) {
+        const ex = W * (-0.1 + j * 0.065), steps = 70;
+        for (let s = 0; s < steps; s++) {
+          const u = s / steps;
+          dot(lerp(vx, ex, u), lerp(vy, H, u), 0.18 + 0.4 * u);
+        }
+      }
+      for (let k = 0; k < 16; k++) {
+        const kk = (k + (t * 0.25) % 1) / 16, y = vy + (H - vy) * Math.pow(kk, 1.9);
+        const half = (y - vy) * 2.4;
+        ctx.fillStyle = k % 3 === 1 ? B : A;
+        for (let x = vx - half; x < vx + half; x += 5) if (x > 0 && x < W) dot(x, y, 0.15 + 0.5 * kk);
+      }
+    } else { // surface: a horizon sweeping up to the right
+      const rows = 46;
+      for (let i = 0; i < rows; i++) {
+        const v = i / rows;
+        const red = i > 7 && i % 3 === 0;
+        ctx.fillStyle = red ? B : A;
+        for (let x = 0; x < W; x += red ? 7 : 3.2) {
+          const u = x / W;
+          if (red && rnd(i * 7919 + Math.floor(x)) < 0.45) continue;
+          const top = H * (0.62 - 0.58 * Math.pow(u, 0.55));
+          const y = top + Math.pow(v, 1.7) * H * (0.15 + 1.25 * (1 - u)) + Math.sin(u * 9 + t * 0.6 + v * 4) * 3 * v;
+          if (y > H + 2) continue;
+          dot(x, y, red ? 0.55 * (1 - v * 0.6) : (0.65 - v * 0.55) * (0.4 + 0.6 * u));
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+  function loop(T) {
+    if (T - last > 33) { last = T; draw(T); }   // ~30fps is plenty for drifting dots
+    raf = requestAnimationFrame(loop);
+  }
+  onVisible(el, (v) => {
+    if (reduced) { if (v) draw(0); return; }
+    if (v && !running) { running = true; raf = requestAnimationFrame(loop); }
+    else if (!v && running) { running = false; cancelAnimationFrame(raf); }
+  });
+}
+
+export const illustrations = { field, dots, codex, tokens, line, topology, leverage, deploy };

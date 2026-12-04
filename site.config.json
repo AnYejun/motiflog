@@ -3,7 +3,7 @@
   "author": "{owner}",
   "url": "",
   "github": "",
-  "accent": "mono",
+  "accent": "color",
   "kit": {
     "name": "Motiflog",
     "url": "https://anyejun.github.io/motiflog"
@@ -99,21 +99,23 @@
     "langs": {
       "ko": {
         "cta": "템플릿으로 시작하기",
-        "heroTitle": "링크 하나로, 나만의 블로그.",
-        "heroSub": "Motiflog는 Motif가 만든 무료 블로그 키트예요. 움직이는 삽화를 넣을 수 있고, 설치 없이 GitHub에서 5분이면 내 블로그가 생겨요.",
-        "heroNote": "<a href=\"guide/\">안내서 읽기 →</a>",
+        "heroTitle": "움직이는 삽화를 위한 정적 블로그 엔진.",
+        "heroSub": "Motiflog — HTML 한 줄로 인터랙티브 그림을 넣고 GitHub Pages로 배포하는 정적 블로그 엔진. 의존성 0, 한국어 · English.",
+        "heroNote": "",
         "latest": "예시 글",
-        "footer": "Motiflog — 움직이는 삽화가 있는 블로그 키트. 무료 · 오픈소스 (MIT)."
+        "footer": "Motiflog — 정적 블로그 엔진. MIT."
       },
       "en": {
         "cta": "Use this template",
-        "heroTitle": "One link. Your own blog.",
-        "heroSub": "Motiflog is a free blog kit from the makers of Motif, with illustrations that move. No installs — your own blog on GitHub in five minutes.",
-        "heroNote": "<a href=\"guide/\">Read the guide →</a>",
+        "heroTitle": "A static blog engine for illustrations that move.",
+        "heroSub": "Motiflog — a static blog engine: interactive figures in one line of HTML, deployed to GitHub Pages. Zero dependencies, Korean · English.",
+        "heroNote": "",
         "latest": "Example posts",
-        "footer": "Motiflog — a blog kit with illustrations that move. Free and open source (MIT)."
+        "footer": "Motiflog — static blog engine. MIT."
       }
     },
-    "landing": true
+    "landing": true,
+    "headerLink": "github",
+    "theme": "light"
   }
 }
