@@ -113,6 +113,7 @@
         "latest": "Example posts",
         "footer": "Motiflog — a blog kit with illustrations that move. Free and open source (MIT)."
       }
-    }
+    },
+    "landing": true
   }
 }

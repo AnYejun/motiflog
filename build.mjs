@@ -104,7 +104,7 @@ function card(post, lang) {
   </a>`;
 }
 
-function layout({ lang, title, desc, path: p, body, active = '', bodyClass = '' }) {
+function layout({ lang, title, desc, path: p, body, active = '', bodyClass = '', head = '' }) {
   const L = cfg.langs[lang];
   const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${cfg.url}/${l}${p}">`).join('');
   const langItems = LANGS.map(
@@ -128,7 +128,7 @@ ${alt}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${url('/assets/style.css')}">
+<link rel="stylesheet" href="${url('/assets/style.css')}">${head}
 <script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();</script>
 </head>
 <body class="${bodyClass}">
@@ -215,6 +215,22 @@ ${posts.length ? `<section class="wrap narrow section" id="latest">
   return layout({ lang, title: '', path: '/', body, bodyClass: 'home' });
 }
 
+// Optional landing page: content/landing/<lang>.html replaces the home page when `"landing": true`.
+// Inside it, {{cta}} {{base}} {{lang}} {{posts}} are filled in.
+async function landingPage(lang, posts) {
+  const L = cfg.langs[lang];
+  let html = await fs.readFile(path.join(ROOT, 'content/landing', `${lang}.html`), 'utf8').catch(() => null);
+  if (html === null) return null;
+  html = html
+    .replaceAll('{{cta}}', ctaHref(lang))
+    .replaceAll('{{base}}', url(`/${lang}`))
+    .replaceAll('{{lang}}', lang)
+    .replaceAll('{{mark}}', MARK)
+    .replaceAll('{{posts}}', `<div class="grid">${posts.slice(0, 3).map((p) => card(p, lang)).join('')}</div>`);
+  return layout({ lang, title: '', desc: L.heroSub, path: '/', body: html, bodyClass: 'home landing',
+    head: `<link rel="stylesheet" href="${url('/assets/landing.css')}">` });
+}
+
 function blogPage(lang, posts) {
   const L = cfg.langs[lang];
   const body = `
@@ -288,7 +304,7 @@ await write('404.html', notFound(cfg.defaultLang));
 await write('.nojekyll', '');
 for (const lang of LANGS) {
   const ps = posts.filter((p) => p.body[lang]);
-  await write(`${lang}/index.html`, homePage(lang, ps));
+  await write(`${lang}/index.html`, (cfg.landing && (await landingPage(lang, ps))) || homePage(lang, ps));
   await write(`${lang}/blog/index.html`, blogPage(lang, ps));
   const pages = (await fs.readdir(path.join(ROOT, 'content/pages'), { withFileTypes: true }).catch(() => [])).filter((d) => d.isDirectory());
   for (const d of pages) { if (HIDDEN.has(d.name)) continue; const html = await pageFor(lang, d.name); if (html) await write(`${lang}/${d.name}/index.html`, html); }

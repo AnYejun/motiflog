@@ -66,6 +66,10 @@ if (!reduced && 'IntersectionObserver' in window) {
     c.classList.add('rv'); c.style.setProperty('--i', k % 3); io.observe(c);
   }));
   targets.filter((t) => !t.classList.contains('grid')).forEach((el) => { el.classList.add('rv'); io.observe(el); });
+  // anything marked data-rv (optionally data-rv="2" for a stagger step)
+  document.querySelectorAll('[data-rv]').forEach((el) => {
+    el.classList.add('rv'); if (el.dataset.rv) el.style.setProperty('--i', el.dataset.rv); io.observe(el);
+  });
 }
 
 // cards: tilt + sheen under the cursor
