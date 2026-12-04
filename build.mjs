@@ -226,12 +226,47 @@ ${others.length ? `<section class="wrap narrow section more"><p class="eyebrow">
 }
 
 // every folder in content/pages/<name>/ becomes /<lang>/<name>/
+// Profile block for the about page: "profile" in site.config.json.
+// photo: a file in static/assets/ (falls back to an initial); links: github, instagram, linkedin, x, email, web.
+const ICONS = {
+  github: GH,
+  instagram: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.79 2.66 4.79 6.12v5.33h-4v-4.73c0-1.13-.02-2.58-1.57-2.58-1.58 0-1.82 1.23-1.82 2.5v4.81h-4z"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>`,
+  email: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>`,
+  web: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 3.5-3 14.5 0 18M12 3c3 3.5 3 14.5 0 18"/></svg>`,
+};
+const LINK_NAMES = { github: 'GitHub', instagram: 'Instagram', linkedin: 'LinkedIn', x: 'X', email: 'Email', web: 'Web' };
+async function profileBlock(lang) {
+  const P = cfg.profile;
+  if (!P) return '';
+  const T = P[lang] || {};
+  const name = T.name || P.name || cfg.author;
+  const photo = P.photo && (await fs.access(path.join(ROOT, 'static/assets', P.photo)).then(() => true, () => false))
+    ? `<img class="avatar" src="${url('/assets/' + P.photo)}" alt="${esc(name)}" width="120" height="120">`
+    : `<div class="avatar avatar-i" aria-hidden="true">${esc([...name][0].toUpperCase())}</div>`;
+  const links = Object.entries(P.links || {}).filter(([, v]) => v).map(([k, v]) => {
+    const href = k === 'email' && !v.startsWith('mailto:') ? `mailto:${v}` : v;
+    return `<a class="plink" href="${esc(href)}" target="_blank" rel="noopener me">${ICONS[k] || ICONS.web}<span>${LINK_NAMES[k] || k}</span></a>`;
+  }).join('');
+  return `<header class="profile">
+    ${photo}
+    <div class="profile-text">
+      <h1>${esc(name)}</h1>
+      ${T.role ? `<p class="role">${esc(T.role)}</p>` : ''}
+      ${T.bio ? `<p class="bio">${esc(T.bio)}</p>` : ''}
+      ${links ? `<div class="plinks">${links}</div>` : ''}
+    </div>
+  </header>`;
+}
+
 async function pageFor(lang, name) {
   const L = cfg.langs[lang];
   const html = await fs.readFile(path.join(ROOT, 'content/pages', name, `${lang}.html`), 'utf8').catch(() => null);
   if (html === null) return null;
   const title = L.nav[name] || name;
-  const body = `<article class="post page-${name}"><div class="post-head"><h1>${esc(title)}</h1></div><div class="prose">${html}</div></article>`;
+  const head = name === 'about' && cfg.profile ? await profileBlock(lang) : `<div class="post-head"><h1>${esc(title)}</h1></div>`;
+  const body = `<article class="post page-${name}">${head}<div class="prose">${html}</div></article>`;
   return layout({ lang, title, path: `/${name}/`, body, active: name });
 }
 

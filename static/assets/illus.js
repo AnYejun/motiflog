@@ -819,4 +819,64 @@ function dots(el) {
   });
 }
 
-export const illustrations = { field, dots, codex, tokens, line, topology, leverage, deploy };
+/* ------------------------------------------------------------------ */
+/* unbundle — a job is a bundle of tasks; AI takes them one by one     */
+/* slide "what AI can do" and watch what each job is left holding.     */
+/* ------------------------------------------------------------------ */
+function unbundle(fig, lang) {
+  const st = stage(fig, tr(lang, '직업 = 일의 묶음', 'a job = a bundle of tasks'));
+  // [label, how hard to hand to a machine (0..1), what keeps it human]
+  const R = { r: tr(lang, '책임', 'responsibility'), b: tr(lang, '몸', 'body'), p: tr(lang, '인격', 'personhood'), e: tr(lang, '관계', 'relationship') };
+  const JOBS = lang === 'ko' ? [
+    ['번역가', [['초벌 번역', .08], ['용어 통일', .16], ['문장 다듬기', .42], ['작가의 목소리 옮기기', .78, 'p'], ['번역 공증에 서명', .95, 'r']]],
+    ['회계사', [['장부 정리', .1], ['신고서 작성', .22], ['이상 거래 탐지', .38], ['절세 전략', .58], ['감사 의견에 서명', .96, 'r']]],
+    ['개발자', [['반복 코드', .06], ['기능 구현', .28], ['디버깅', .44], ['설계', .66], ['무엇을 만들지 결정', .88, 'r']]],
+    ['외과의사', [['영상 판독', .3], ['수술 계획', .52], ['환자와의 대화', .8, 'p'], ['집도', .9, 'b'], ['결과를 책임지기', .98, 'r']]],
+    ['목사', [['행정', .12], ['설교문 초안', .26], ['상담', .74, 'p'], ['장례와 결혼 집례', .92, 'b'], ['공동체가 모이는 자리', .99, 'e']]],
+  ] : [
+    ['Translator', [['First draft', .08], ['Terminology', .16], ['Line editing', .42], ["Carrying the author's voice", .78, 'p'], ['Signing a certified translation', .95, 'r']]],
+    ['Accountant', [['Bookkeeping', .1], ['Filing returns', .22], ['Fraud detection', .38], ['Tax strategy', .58], ['Signing the audit opinion', .96, 'r']]],
+    ['Developer', [['Boilerplate', .06], ['Building features', .28], ['Debugging', .44], ['Architecture', .66], ['Deciding what to build', .88, 'r']]],
+    ['Surgeon', [['Reading scans', .3], ['Surgical planning', .52], ['Talking with the patient', .8, 'p'], ['Operating', .9, 'b'], ['Answering for the outcome', .98, 'r']]],
+    ['Pastor', [['Administration', .12], ['Drafting sermons', .26], ['Counselling', .74, 'p'], ['Funerals and weddings', .92, 'b'], ['Being where a community gathers', .99, 'e']]],
+  ];
+  st.innerHTML = `<div class="ub">${JOBS.map(([job, tasks]) => `
+    <div class="ub-row"><span class="ub-job">${job}</span><div class="ub-tasks">${tasks.map(([t, a, k]) =>
+      `<span class="ub-t" data-a="${a}"${k ? ` data-k="${k}"` : ''}>${t}${k ? `<small>${R[k]}</small>` : ''}</span>`).join('')}</div><output class="ub-left"></output></div>`).join('')}
+    </div>
+    <div class="controls"><label>${tr(lang, 'AI가 할 수 있는 일', 'What AI can do')}<input type="range" min="0" max="1" step="0.005" value="0"><output></output></label></div>
+    <p class="ub-read"></p>`;
+  const input = st.querySelector('input'), out = st.querySelector('.controls output'), read = st.querySelector('.ub-read');
+  const rows = [...st.querySelectorAll('.ub-row')];
+  const all = [...st.querySelectorAll('.ub-t')];
+  function set(v) {
+    input.value = v;
+    out.textContent = Math.round(v * 100) + '%';
+    all.forEach((el) => el.classList.toggle('gone', +el.dataset.a < v));
+    rows.forEach((r) => {
+      const ts = [...r.querySelectorAll('.ub-t')];
+      const left = ts.filter((t) => !t.classList.contains('gone')).length;
+      r.querySelector('.ub-left').textContent = `${left}/${ts.length}`;
+      r.classList.toggle('thin', left <= 1);
+    });
+    const kept = all.filter((t) => !t.classList.contains('gone'));
+    const kinds = [...new Set(kept.map((t) => t.dataset.k).filter(Boolean))].map((k) => R[k]);
+    read.innerHTML = v < 0.05 ? tr(lang, '오른쪽으로 밀어 보세요. 일이 하나씩 기계에게 넘어갑니다.', 'Slide right. Tasks pass to the machine one by one.')
+      : kept.length === all.length ? '' : kinds.length && kept.every((t) => t.dataset.k)
+        ? tr(lang, `끝까지 남는 일에는 공통점이 있습니다 — <b>${kinds.join(' · ')}</b>.`, `What remains has something in common — <b>${kinds.join(' · ')}</b>.`)
+        : tr(lang, `${all.length}개의 일 중 <b>${all.length - kept.length}개</b>가 넘어갔습니다. 직업은 아직 사라지지 않았습니다.`, `<b>${all.length - kept.length}</b> of ${all.length} tasks have moved. No job has disappeared yet.`);
+  }
+  input.addEventListener('input', () => { touched = true; set(+input.value); });
+  let touched = false, played = false;
+  set(0);
+  onVisible(fig, (v) => {
+    if (!v || played || touched) return;
+    played = true;
+    if (reduced) return set(0.7);
+    const t0 = performance.now(), D = 3200, goal = 0.7;
+    const tick = (T) => { if (touched) return; const k = Math.min(1, (T - t0) / D), e = 1 - Math.pow(1 - k, 3); set(goal * e); if (k < 1) requestAnimationFrame(tick); };
+    setTimeout(() => requestAnimationFrame(tick), 500);
+  });
+}
+
+export const illustrations = { field, dots, unbundle, codex, tokens, line, topology, leverage, deploy };
