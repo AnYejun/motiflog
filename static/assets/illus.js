@@ -820,63 +820,166 @@ function dots(el) {
 }
 
 /* ------------------------------------------------------------------ */
-/* unbundle — a job is a bundle of tasks; AI takes them one by one     */
-/* slide "what AI can do" and watch what each job is left holding.     */
+/* unbundle — AI climbs its stages over time; each stage takes the     */
+/* tasks it can do. Jobs are bundles of tasks: watch what remains.     */
+/* stages: OpenAI's five levels (2024) + Altman's 2025/26/27 outlook   */
+/* + Amodei's "country of geniuses" (late 2026–27). Dashed = forecast. */
 /* ------------------------------------------------------------------ */
 function unbundle(fig, lang) {
-  const st = stage(fig, tr(lang, '직업 = 일의 묶음', 'a job = a bundle of tasks'));
-  // [label, how hard to hand to a machine (0..1), what keeps it human]
-  const R = { r: tr(lang, '책임', 'responsibility'), b: tr(lang, '몸', 'body'), p: tr(lang, '인격', 'personhood'), e: tr(lang, '관계', 'relationship') };
-  const JOBS = lang === 'ko' ? [
-    ['번역가', [['초벌 번역', .08], ['용어 통일', .16], ['문장 다듬기', .42], ['작가의 목소리 옮기기', .78, 'p'], ['번역 공증에 서명', .95, 'r']]],
-    ['회계사', [['장부 정리', .1], ['신고서 작성', .22], ['이상 거래 탐지', .38], ['절세 전략', .58], ['감사 의견에 서명', .96, 'r']]],
-    ['개발자', [['반복 코드', .06], ['기능 구현', .28], ['디버깅', .44], ['설계', .66], ['무엇을 만들지 결정', .88, 'r']]],
-    ['외과의사', [['영상 판독', .3], ['수술 계획', .52], ['환자와의 대화', .8, 'p'], ['집도', .9, 'b'], ['결과를 책임지기', .98, 'r']]],
-    ['목사', [['행정', .12], ['설교문 초안', .26], ['상담', .74, 'p'], ['장례와 결혼 집례', .92, 'b'], ['공동체가 모이는 자리', .99, 'e']]],
-  ] : [
-    ['Translator', [['First draft', .08], ['Terminology', .16], ['Line editing', .42], ["Carrying the author's voice", .78, 'p'], ['Signing a certified translation', .95, 'r']]],
-    ['Accountant', [['Bookkeeping', .1], ['Filing returns', .22], ['Fraud detection', .38], ['Tax strategy', .58], ['Signing the audit opinion', .96, 'r']]],
-    ['Developer', [['Boilerplate', .06], ['Building features', .28], ['Debugging', .44], ['Architecture', .66], ['Deciding what to build', .88, 'r']]],
-    ['Surgeon', [['Reading scans', .3], ['Surgical planning', .52], ['Talking with the patient', .8, 'p'], ['Operating', .9, 'b'], ['Answering for the outcome', .98, 'r']]],
-    ['Pastor', [['Administration', .12], ['Drafting sermons', .26], ['Counselling', .74, 'p'], ['Funerals and weddings', .92, 'b'], ['Being where a community gathers', .99, 'e']]],
+  const NOW = 2026.93, Y0 = 2022, Y1 = 2029.5;
+  const STAGES = [
+    { y: 2022.9, k: 'L1', ko: ['대화', '자연스러운 말로 대화한다', 'ChatGPT 출시'], en: ['Chatbots', 'converses in natural language', 'ChatGPT launches'] },
+    { y: 2024.7, k: 'L2', ko: ['추론', '사람 수준으로 문제를 푼다', '추론 모델의 등장'], en: ['Reasoners', 'solves problems at a human level', 'reasoning models arrive'] },
+    { y: 2025.3, k: 'L3', ko: ['에이전트', '며칠씩 일을 맡아 수행한다', '실제 업무를 하는 에이전트'], en: ['Agents', 'carries out work for days on its own', 'agents doing real work'] },
+    { y: 2026.6, k: 'L4', ko: ['혁신가', '새로운 것을 발견하고 발명한다', '예측 · 올트먼, 아모데이'], en: ['Innovators', 'discovers and invents', 'forecast · Altman, Amodei'] },
+    { y: 2027.5, k: 'R', ko: ['로봇', '현실 세계에서 몸으로 일한다', '예측 · 올트먼'], en: ['Robots', 'works in the physical world', 'forecast · Altman'] },
+    { y: 2028.6, k: 'L5', ko: ['조직', '한 회사의 일을 통째로 해낸다', '아무도 날짜를 모른다'], en: ['Organizations', 'does the work of a whole company', 'no one knows when'] },
   ];
-  st.innerHTML = `<div class="ub">${JOBS.map(([job, tasks]) => `
-    <div class="ub-row"><span class="ub-job">${job}</span><div class="ub-tasks">${tasks.map(([t, a, k]) =>
-      `<span class="ub-t" data-a="${a}"${k ? ` data-k="${k}"` : ''}>${t}${k ? `<small>${R[k]}</small>` : ''}</span>`).join('')}</div><output class="ub-left"></output></div>`).join('')}
+  const R = { r: tr(lang, '책임', 'responsibility'), b: tr(lang, '몸', 'body'), p: tr(lang, '인격', 'personhood'), e: tr(lang, '관계', 'relationship') };
+  // [task, stage key that takes it | null, what keeps it human]
+  const JOBS = lang === 'ko' ? [
+    ['번역가', [['초벌 번역', 'L1'], ['용어 통일', 'L1'], ['문장 다듬기', 'L2'], ['작가의 목소리 옮기기', null, 'p'], ['번역 공증에 서명', null, 'r']]],
+    ['회계사', [['이상 거래 탐지', 'L2'], ['장부 정리', 'L3'], ['신고서 작성', 'L3'], ['절세 전략', 'L4'], ['감사 의견에 서명', null, 'r']]],
+    ['개발자', [['반복 코드', 'L1'], ['디버깅', 'L2'], ['기능 구현', 'L3'], ['설계', 'L4'], ['무엇을 만들지 결정', null, 'r']]],
+    ['외과의사', [['영상 판독', 'L2'], ['수술 계획', 'L4'], ['봉합 보조', 'R'], ['환자와의 대화', null, 'p'], ['결과를 책임지기', null, 'r']]],
+    ['목사', [['설교문 초안', 'L1'], ['행정', 'L3'], ['상담', null, 'p'], ['장례와 결혼 집례', null, 'b'], ['공동체가 모이는 자리', null, 'e']]],
+  ] : [
+    ['Translator', [['First draft', 'L1'], ['Terminology', 'L1'], ['Line editing', 'L2'], ["Carrying the author's voice", null, 'p'], ['Signing a certified translation', null, 'r']]],
+    ['Accountant', [['Fraud detection', 'L2'], ['Bookkeeping', 'L3'], ['Filing returns', 'L3'], ['Tax strategy', 'L4'], ['Signing the audit opinion', null, 'r']]],
+    ['Developer', [['Boilerplate', 'L1'], ['Debugging', 'L2'], ['Building features', 'L3'], ['Architecture', 'L4'], ['Deciding what to build', null, 'r']]],
+    ['Surgeon', [['Reading scans', 'L2'], ['Surgical planning', 'L4'], ['Assisted suturing', 'R'], ['Talking with the patient', null, 'p'], ['Answering for the outcome', null, 'r']]],
+    ['Pastor', [['Drafting sermons', 'L1'], ['Administration', 'L3'], ['Counselling', null, 'p'], ['Funerals and weddings', null, 'b'], ['Being where a community gathers', null, 'e']]],
+  ];
+  const yearOf = Object.fromEntries(STAGES.map((s) => [s.k, s.y]));
+  const X = (y) => ((y - Y0) / (Y1 - Y0)) * 100;
+  const st = stage(fig);
+  st.innerHTML = `
+    <div class="tl-head"><b class="tl-year">2022</b><div class="tl-stage"><span class="tl-k"></span><strong></strong><small></small></div></div>
+    <div class="tl-track">
+      <i class="tl-line"></i><i class="tl-future" style="left:${X(NOW)}%"></i>
+      <span class="tl-now" style="left:${X(NOW)}%">${tr(lang, '지금', 'now')}</span>
+      ${STAGES.map((s) => `<button type="button" class="tl-dot${s.y > NOW ? ' fc' : ''}" data-k="${s.k}" style="left:${X(s.y)}%" aria-label="${s[lang === 'ko' ? 'ko' : 'en'][0]}"><i></i><span>${s.k}</span></button>`).join('')}
+      ${[2022, 2024, 2026, 2028].map((y) => `<small class="tl-yr" style="left:${X(y)}%">${y}</small>`).join('')}
+      <i class="tl-head-dot"></i>
     </div>
-    <div class="controls"><label>${tr(lang, 'AI가 할 수 있는 일', 'What AI can do')}<input type="range" min="0" max="1" step="0.005" value="0"><output></output></label></div>
+    <div class="tl-ctrl"><button type="button" class="tl-play" aria-label="play">▶</button><input type="range" min="${Y0}" max="${Y1}" step="0.01" value="${Y0}" aria-label="${tr(lang, '연도', 'year')}"></div>
+    <div class="ub">${JOBS.map(([job, tasks]) => `
+      <div class="ub-row"><span class="ub-job">${job}</span><div class="ub-tasks">${tasks.map(([t, k, h]) =>
+        `<span class="ub-t" ${k ? `data-y="${yearOf[k]}" data-s="${k}"` : ''}${h ? ` data-k="${h}"` : ''}>${t}${h ? `<small>${R[h]}</small>` : ''}</span>`).join('')}</div><output class="ub-left"></output></div>`).join('')}
+    </div>
     <p class="ub-read"></p>`;
-  const input = st.querySelector('input'), out = st.querySelector('.controls output'), read = st.querySelector('.ub-read');
-  const rows = [...st.querySelectorAll('.ub-row')];
-  const all = [...st.querySelectorAll('.ub-t')];
-  function set(v) {
-    input.value = v;
-    out.textContent = Math.round(v * 100) + '%';
-    all.forEach((el) => el.classList.toggle('gone', +el.dataset.a < v));
+  const $ = (q) => st.querySelector(q);
+  const input = $('input'), play = $('.tl-play'), head = $('.tl-head-dot');
+  const rows = [...st.querySelectorAll('.ub-row')], all = [...st.querySelectorAll('.ub-t')], dots = [...st.querySelectorAll('.tl-dot')];
+  let year = Y0, playing = false, raf = 0, last = 0;
+  function set(y) {
+    year = clamp(y, Y0, Y1); input.value = year;
+    head.style.left = X(year) + '%';
+    $('.tl-year').textContent = Math.floor(year);
+    const cur = [...STAGES].reverse().find((s) => s.y <= year);
+    const L = cur ? cur[lang === 'ko' ? 'ko' : 'en'] : null;
+    $('.tl-k').textContent = cur ? (cur.k === 'R' ? tr(lang, '로봇', 'Robots') : cur.k) : '—';
+    $('.tl-stage strong').textContent = L ? L[0] + ' — ' + L[1] : tr(lang, 'AI 이전', 'Before');
+    $('.tl-stage small').textContent = L ? L[2] : '';
+    $('.tl-stage').classList.toggle('fc', !!cur && cur.y > NOW);
+    dots.forEach((d) => d.classList.toggle('on', yearOf[d.dataset.k] <= year));
+    all.forEach((el) => el.classList.toggle('gone', el.dataset.y && +el.dataset.y <= year));
     rows.forEach((r) => {
-      const ts = [...r.querySelectorAll('.ub-t')];
-      const left = ts.filter((t) => !t.classList.contains('gone')).length;
+      const ts = [...r.querySelectorAll('.ub-t')], left = ts.filter((t) => !t.classList.contains('gone')).length;
       r.querySelector('.ub-left').textContent = `${left}/${ts.length}`;
-      r.classList.toggle('thin', left <= 1);
+      r.classList.toggle('thin', ts.every((t) => t.classList.contains('gone') || !t.dataset.y));
     });
     const kept = all.filter((t) => !t.classList.contains('gone'));
     const kinds = [...new Set(kept.map((t) => t.dataset.k).filter(Boolean))].map((k) => R[k]);
-    read.innerHTML = v < 0.05 ? tr(lang, '오른쪽으로 밀어 보세요. 일이 하나씩 기계에게 넘어갑니다.', 'Slide right. Tasks pass to the machine one by one.')
-      : kept.length === all.length ? '' : kinds.length && kept.every((t) => t.dataset.k)
-        ? tr(lang, `끝까지 남는 일에는 공통점이 있습니다 — <b>${kinds.join(' · ')}</b>.`, `What remains has something in common — <b>${kinds.join(' · ')}</b>.`)
-        : tr(lang, `${all.length}개의 일 중 <b>${all.length - kept.length}개</b>가 넘어갔습니다. 직업은 아직 사라지지 않았습니다.`, `<b>${all.length - kept.length}</b> of ${all.length} tasks have moved. No job has disappeared yet.`);
+    const done = kept.every((t) => !t.dataset.y);
+    $('.ub-read').innerHTML = !cur ? tr(lang, '▶ 를 눌러 시간을 흘려 보세요.', 'Press ▶ to let time run.')
+      : done ? tr(lang, `계단을 끝까지 올라도 남는 일들 — <b>${kinds.join(' · ')}</b>.`, `What remains after every stage — <b>${kinds.join(' · ')}</b>.`)
+      : tr(lang, `${all.length}개의 일 중 <b>${all.length - kept.length}개</b>가 넘어갔습니다. 사라진 직업은 아직 없습니다.`, `<b>${all.length - kept.length}</b> of ${all.length} tasks have moved. No job has disappeared.`);
   }
-  input.addEventListener('input', () => { touched = true; set(+input.value); });
-  let touched = false, played = false;
-  set(0);
+  function loop(T) {
+    const dt = last ? Math.min(0.05, (T - last) / 1000) : 0; last = T;
+    set(year + dt * 0.75);
+    if (year >= Y1) return stop();
+    raf = requestAnimationFrame(loop);
+  }
+  function start() { if (year >= Y1) set(Y0); playing = true; play.textContent = '❚❚'; last = 0; raf = requestAnimationFrame(loop); }
+  function stop() { playing = false; play.textContent = '▶'; cancelAnimationFrame(raf); }
+  play.addEventListener('click', () => (playing ? stop() : start()));
+  input.addEventListener('input', () => { stop(); set(+input.value); });
+  dots.forEach((d) => d.addEventListener('click', () => { stop(); set(yearOf[d.dataset.k] + 0.01); }));
+  set(Y0);
+  let played = false;
   onVisible(fig, (v) => {
-    if (!v || played || touched) return;
+    if (!v) return stop();
+    if (played) return;
     played = true;
-    if (reduced) return set(0.7);
-    const t0 = performance.now(), D = 3200, goal = 0.7;
-    const tick = (T) => { if (touched) return; const k = Math.min(1, (T - t0) / D), e = 1 - Math.pow(1 - k, 3); set(goal * e); if (k < 1) requestAnimationFrame(tick); };
-    setTimeout(() => requestAnimationFrame(tick), 500);
+    if (reduced) return set(NOW);
+    setTimeout(start, 600);
   });
 }
 
-export const illustrations = { field, dots, unbundle, codex, tokens, line, topology, leverage, deploy };
+/* ------------------------------------------------------------------ */
+/* diagram — rounded line-art diagrams. data-variant picks the scene.  */
+/* chess · three · company · positions                                 */
+/* ------------------------------------------------------------------ */
+const DG = {
+  arrow: (x1, y, x2) => `<path d="M${x1} ${y}H${x2}M${x2 - 8} ${y - 7}L${x2} ${y}L${x2 - 8} ${y + 7}"/>`,
+  label: (x, y, t, sub) => `<text class="dg-t" x="${x}" y="${y}">${t}</text>${sub ? `<text class="dg-s" x="${x}" y="${y + 20}">${sub}</text>` : ''}`,
+  person: (cx, cy, k = 1) => `<circle cx="${cx}" cy="${cy - 20 * k}" r="${11 * k}"/><path d="M${cx - 22 * k} ${cy + 26 * k}v-6a${22 * k} ${22 * k} 0 0 1 ${44 * k} 0v6"/>`,
+  eye: (cx, cy) => `<path d="M${cx - 30} ${cy}Q${cx} ${cy - 24} ${cx + 30} ${cy}Q${cx} ${cy + 24} ${cx - 30} ${cy}Z"/><circle cx="${cx}" cy="${cy}" r="8"/><circle cx="${cx}" cy="${cy}" r="2.6" class="dg-fill"/>`,
+  chip: (cx, cy) => {
+    let pins = '';
+    for (const d of [-14, 0, 14]) pins += `<path d="M${cx + d} ${cy - 30}v-9M${cx + d} ${cy + 30}v9M${cx - 30} ${cy + d}h-9M${cx + 30} ${cy + d}h9"/>`;
+    return `<rect x="${cx - 30}" y="${cy - 30}" width="60" height="60" rx="12"/><rect x="${cx - 13}" y="${cy - 13}" width="26" height="26" rx="6"/>${pins}`;
+  },
+  pawn: (cx, cy) => `<circle cx="${cx}" cy="${cy - 15}" r="8"/><path d="M${cx - 10} ${cy + 10}Q${cx - 3} ${cy - 2} ${cx - 4} ${cy - 7}H${cx + 4}Q${cx + 3} ${cy - 2} ${cx + 10} ${cy + 10}"/><rect x="${cx - 16}" y="${cy + 10}" width="32" height="8" rx="4"/>`,
+  board: (cx, cy) => `<rect x="${cx - 46}" y="${cy + 4}" width="92" height="26" rx="8"/><path d="M${cx - 23} ${cy + 4}v26M${cx} ${cy + 4}v26M${cx + 23} ${cy + 4}v26"/>`,
+  doc: (cx, cy) => `<rect x="${cx - 28}" y="${cy - 36}" width="56" height="72" rx="10"/><path d="M${cx - 15} ${cy - 18}h30M${cx - 15} ${cy - 6}h30M${cx - 15} ${cy + 6}h18"/><path class="dg-accent" d="M${cx - 16} ${cy + 22}c5-9 9 5 14-1s7 6 13-2"/>`,
+  pen: (cx, cy) => `<path d="M${cx} ${cy + 18}l3-11 26-26a5.5 5.5 0 0 1 8 8l-26 26z"/>`,
+  thread: (cx, cy) => `<path d="M${cx - 50} ${cy + 14}C${cx - 32} ${cy - 22} ${cx - 16} ${cy + 30} ${cx} ${cy}S${cx + 30} ${cy - 18} ${cx + 50} ${cy - 10}"/>` +
+    [[-50, 14], [-17, 8], [16, -10], [50, -10]].map(([x, y], i) => `<circle cx="${cx + x}" cy="${cy + y}" r="${i === 3 ? 6 : 4}" class="${i === 3 ? 'dg-fill' : ''}"/>`).join(''),
+  pin: (cx, cy) => `<path d="M${cx} ${cy + 32}C${cx - 26} ${cy + 4} ${cx - 24} ${cy - 30} ${cx} ${cy - 30}C${cx + 24} ${cy - 30} ${cx + 26} ${cy + 4} ${cx} ${cy + 32}Z"/><circle cx="${cx}" cy="${cy - 6}" r="9"/>`,
+  code: (cx, cy) => `<rect x="${cx - 36}" y="${cy - 30}" width="72" height="60" rx="11"/><path d="M${cx - 36} ${cy - 16}h72"/><path d="M${cx - 10} ${cy - 3}l-9 9 9 9M${cx + 10} ${cy - 3}l9 9-9 9"/>`,
+  bubble: (cx, cy) => `<path d="M${cx - 34} ${cy - 26}h68a10 10 0 0 1 10 10v30a10 10 0 0 1-10 10h-40l-12 12v-12h-16a10 10 0 0 1-10-10v-30a10 10 0 0 1 10-10z"/><path d="M${cx - 20} ${cy - 10}h40M${cx - 20} ${cy + 2}h26"/>`,
+  page: (cx, cy) => `<path d="M${cx - 26} ${cy - 34}h36l16 16v52h-52z" stroke-linejoin="round"/><path d="M${cx + 10} ${cy - 34}v16h16M${cx - 14} ${cy - 4}h28M${cx - 14} ${cy + 8}h28M${cx - 14} ${cy + 20}h16"/>`,
+  bag: (cx, cy) => `<path d="M${cx - 30} ${cy - 14}h60l-5 48h-50z"/><path d="M${cx - 13} ${cy - 14}v-6a13 13 0 0 1 26 0v6"/>`,
+  ai: (cx, cy) => `<rect x="${cx - 17}" y="${cy - 17}" width="34" height="34" rx="10"/><text class="dg-ai" x="${cx}" y="${cy + 4.5}">AI</text>`,
+};
+function diagram(fig, lang) {
+  const v = fig.dataset.variant || 'three';
+  const T = (ko, en) => tr(lang, ko, en);
+  let W = 720, H = 230, body = '';
+  if (v === 'chess') {
+    body = `<g class="dg-dim">${DG.chip(130, 92)}</g>${DG.label(130, 176, T('엔진', 'Engine'), T('더 강하다', 'stronger'))}
+      ${DG.person(360, 70)}${DG.board(360, 92)}${DG.label(360, 176, T('사람', 'A person'), T('떨리는 손', 'shaking hands'))}
+      ${DG.eye(590, 92)}${DG.label(590, 176, T('관객', 'The audience'), T('사람을 본다', 'watches the person'))}
+      <path class="dg-flow" d="M584 58C560 8 420 4 386 40"/><path d="M394 30l-8 10 12 3"/>
+      <path class="dg-dim dg-dash" d="M548 92H190"/><path class="dg-dim" d="M354 84l12 16M366 84l-12 16" transform="translate(-6 0)"/>`;
+  } else if (v === 'three') {
+    body = `${DG.doc(130, 84)}${DG.pen(150, 92)}${DG.label(130, 176, T('책임', 'Responsibility'), T('대가를 치를 수 있는 존재', 'something that can pay'))}
+      ${DG.person(360, 92)}<ellipse cx="360" cy="128" rx="34" ry="6" class="dg-dim"/>${DG.label(360, 176, T('몸', 'A body'), T('단 한 곳, 단 한 번', 'one place, once'))}
+      ${DG.thread(590, 92)}${DG.label(590, 176, T('인격', 'Personhood'), T('이어진 시간', 'continuous time'))}`;
+  } else if (v === 'company') {
+    W = 760;
+    body = `${DG.person(70, 96)}${DG.ai(118, 64)}${DG.label(84, 180, T('한 사람 + AI', 'One person + AI'))}
+      ${DG.arrow(160, 92, 196)}${DG.code(250, 92)}${DG.label(250, 180, T('만들고', 'builds'))}
+      ${DG.arrow(302, 92, 338)}${DG.page(392, 92)}${DG.label(392, 180, T('쓰고', 'writes'))}
+      ${DG.arrow(444, 92, 480)}${DG.bubble(540, 88)}${DG.label(540, 180, T('가르치고', 'teaches'))}
+      ${DG.arrow(596, 92, 632)}${DG.bag(686, 92)}${DG.label(686, 180, T('판다', 'sells'))}
+      <path class="dg-flow" d="M680 50C640 -4 160 -4 120 40"/><path d="M128 30l-8 10 12 3"/>`;
+  } else if (v === 'positions') {
+    let conv = '';
+    for (let i = 0; i < 6; i++) {
+      const a = -Math.PI / 2 + (i / 6) * Math.PI * 2, x = 590 + Math.cos(a) * 64, y = 96 + Math.sin(a) * 50;
+      const x2 = 590 + Math.cos(a) * 40, y2 = 96 + Math.sin(a) * 32;
+      conv += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/><path class="dg-flow" d="M${(590 + Math.cos(a) * 56).toFixed(1)} ${(96 + Math.sin(a) * 44).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+    }
+    body = `${DG.doc(130, 84)}${DG.pen(150, 92)}${DG.label(130, 176, T('서명하는 자리', 'The one who signs'))}
+      ${DG.pin(360, 84)}${DG.label(360, 176, T('그곳에 있는 자리', 'The one who is there'))}
+      ${conv}${DG.person(590, 100, .62)}${DG.label(590, 176, T('찾아오는 자리', 'The one people come to'))}`;
+  }
+  const st = stage(fig);
+  st.innerHTML = `<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fig.querySelector('figcaption')?.textContent || ''}"><g class="dg-line">${body}</g></svg>`;
+}
+
+export const illustrations = { field, dots, unbundle, diagram, codex, tokens, line, topology, leverage, deploy };

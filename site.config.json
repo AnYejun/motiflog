@@ -21,34 +21,34 @@
       "label": "KO",
       "name": "한국어",
       "nav": {
-        "blog": "블로그",
-        "about": "소개",
-        "guide": "안내서"
+        "blog": "Blog",
+        "about": "About",
+        "guide": "Guide"
       },
-      "cta": "최신 글 읽기",
+      "cta": "Read latest",
       "heroTitle": "생각을 그림으로.",
       "heroSub": "{owner}의 블로그. 움직이는 삽화와 함께 생각을 적습니다.",
       "heroNote": "한국어 · English",
-      "latest": "최신 글",
-      "all": "모든 글",
+      "latest": "Latest",
+      "all": "All posts",
       "blogDesc": "생각을 그림으로 풀어내는 블로그입니다. 움직이는 삽화와 함께 글을 씁니다.",
-      "back": "블로그",
-      "more": "다른 글",
+      "back": "Blog",
+      "more": "More posts",
       "kinds": {
-        "letter": "편지",
-        "note": "노트",
-        "tech": "기술 노트",
-        "essay": "에세이"
+        "letter": "Letter",
+        "note": "Note",
+        "tech": "Technical note",
+        "essay": "Essay"
       },
-      "footer": "생각을 그림으로 쓰는 블로그.",
-      "source": "소스 코드",
-      "theme": "테마 전환",
+      "footer": "A blog of ideas, illustrated.",
+      "source": "Source",
+      "theme": "Theme",
       "interactive": "인터랙티브",
       "editorPreview": "미리보기",
       "editorPosts": "글",
       "editorComment": "// 단어를 블록으로",
-      "notFound": "이 페이지는 아직 쓰이지 않았어요.",
-      "home": "처음으로",
+      "notFound": "This page hasn't been written yet.",
+      "home": "Go home",
       "poweredBy": "Powered by"
     },
     "en": {
@@ -98,12 +98,12 @@
     "cta": "https://github.com/AnYejun/motiflog/generate",
     "langs": {
       "ko": {
-        "cta": "템플릿으로 시작하기",
+        "cta": "Use this template",
         "heroTitle": "움직이는 삽화를 위한 정적 블로그 엔진.",
         "heroSub": "Motiflog — HTML 한 줄로 인터랙티브 그림을 넣고 GitHub Pages로 배포하는 정적 블로그 엔진. 의존성 0, 한국어 · English.",
         "heroNote": "",
-        "latest": "예시 글",
-        "footer": "Motiflog — 정적 블로그 엔진. MIT."
+        "latest": "Example posts",
+        "footer": "Motiflog — static blog engine. MIT."
       },
       "en": {
         "cta": "Use this template",
@@ -115,7 +115,6 @@
       }
     },
     "landing": true,
-    "headerLink": "github",
-    "theme": "light"
+    "headerLink": "github"
   }
 }

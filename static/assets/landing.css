@@ -174,3 +174,35 @@ svg.chev { width: 11px; height: 11px; flex: none; transition: transform .35s var
 .lx-cta-art { left: 0; opacity: .7; }
 .landing .illus .stage, .landing .illus .stage::before, .landing .seg, .landing .seg button, .landing .tk, .landing .tk-input, .landing .btn-ghost, .landing .dp-inputs input, .landing .dp-browser, .landing .bz-code { border-radius: 0; }
 .landing .illus .stage { border: 1px solid var(--line); }
+
+/* ================================================================== */
+/* black + rounded (Motif feel)                                        */
+/* ================================================================== */
+.landing .btn { border-radius: 999px; height: 44px; padding: 0 20px; }
+.landing .pcard .btn { height: 38px; padding: 0 16px; }
+.landing .btn.dark { background: var(--fg); color: var(--bg); }
+.landing .btn.dark:hover { background: #fff; }
+.landing .btn.gray { background: var(--card-2); }
+.landing .sq { border-radius: 6px; }
+.lx-new, .lx-new b { border-radius: 999px; }
+.lx-new { background: var(--card); padding: 6px 14px 6px 6px; }
+.lx-hero { border-bottom: 0; }
+.lx-spec { border: 1px solid var(--line); border-radius: 24px; padding: 0 24px; }
+.lx-row, .lx-cells, .lx-editor, .lx-code .illus .stage, .landing .pcard { border-radius: 24px; overflow: hidden; }
+.lx-row { background: var(--card); }
+.landing .illus .stage { border-radius: 24px !important; background: var(--card); border: 0; }
+.lx-wide .stage { background: none !important; }
+.lx-cells { border: 0; background: var(--line); }
+.lx-cell { background: var(--card); }
+.lx-tag, .lx-cell code, .lx-cell kbd, .lx-faq code { border-radius: 6px; }
+.landing .seg, .landing .seg button, .landing .tk-input, .landing .btn-ghost, .landing .dp-inputs input, .landing .dp-browser { border-radius: 999px; }
+.landing .tk { border-radius: 10px; }
+.landing .bz-code { border-radius: 14px; }
+.landing .sec-head { border-bottom: 0; }
+.landing .sec-head::after { display: none; }
+.lx-faq { border-top: 0; display: grid; gap: 8px; }
+.lx-faq details { border: 0; background: var(--card); border-radius: 18px; padding: 0 22px; }
+.lx-cta { margin: 104px 24px 0; border-radius: 32px; background: var(--card); overflow: hidden; }
+.lx-cta .hl { background: var(--card); }
+.landing .pcard.feat { background: #000; outline: 1px solid var(--line); }
+.landing .pcard.feat .hl { background: #000; }

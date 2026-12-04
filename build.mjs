@@ -58,7 +58,7 @@ async function readPosts() {
 
 function fmtDate(iso, lang) {
   const d = new Date(iso + 'T00:00:00');
-  return d.toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 // ---------- pieces ----------
@@ -129,7 +129,7 @@ function layout({ lang, title, desc, path: p, body, active = '', bodyClass = '',
   ).join('');
   const fullTitle = title ? `${title} — ${cfg.name}` : cfg.name;
   return `<!DOCTYPE html>
-<html lang="${lang}" data-theme="${cfg.theme || 'dark'}" data-accent="${cfg.accent || 'color'}">
+<html lang="${lang}" data-theme="dark" data-accent="${cfg.accent || 'color'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -146,7 +146,6 @@ ${alt}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="${url('/assets/style.css')}">${head}${/\$\$|\\\(|data-illus="leverage"/.test(body) ? KATEX : ''}
-<script>(function(){var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;})();</script>
 </head>
 <body class="${bodyClass}">
 <header class="site-header">
@@ -157,7 +156,6 @@ ${alt}
       ${headerLink(lang)}
       <a class="pill" href="${ctaHref(lang)}">${L.cta}</a>
       <details class="lang"><summary>${L.label}<svg viewBox="0 0 12 12" width="10" height="10"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary><div class="lang-menu">${langItems}</div></details>
-      <button class="theme-toggle" type="button" aria-label="${L.theme}">${SUN}</button>
     </nav>
   </div>
 </header>
@@ -214,6 +212,24 @@ function blogPage(lang, posts) {
   return layout({ lang, title: L.nav.blog, desc: L.blogDesc, path: '/blog/', body, active: 'blog' });
 }
 
+// Number the <h2>s and build a sticky table of contents beside the prose.
+function withToc(html) {
+  const heads = [];
+  html = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
+    const n = heads.length + 1, id = `s${n}`;
+    heads.push(t.replace(/<[^>]+>/g, ''));
+    return `<h2 id="${id}"><span class="h-no">${String(n).padStart(2, '0')}</span>${t}</h2>`;
+  });
+  if (heads.length < 3) return `<div class="prose">${html}</div>`;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `<div class="post-body">
+  <aside class="toc" aria-label="Contents"><p class="toc-h"><span>Contents</span><span class="toc-c"><b>01</b> / ${pad(heads.length)}</span></p>
+    <ol>${heads.map((h, i) => `<li><a href="#s${i + 1}"><span>${pad(i + 1)}</span>${h}</a></li>`).join('')}</ol>
+    <a class="toc-top" href="#">↑ Back to top</a></aside>
+  <div class="prose">${html}</div>
+</div>`;
+}
+
 function postPage(lang, post, posts) {
   const L = cfg.langs[lang];
   const m = post[lang] || {};
@@ -226,7 +242,7 @@ function postPage(lang, post, posts) {
     <h1>${esc(m.title)}</h1>
     <p class="lede">${esc(m.lede)}</p>
   </div>
-  <div class="prose">${post.body[lang] || ''}</div>
+  ${withToc(post.body[lang] || '')}
 </article>
 ${others.length ? `<section class="wrap narrow section more"><p class="eyebrow">${L.more}</p><div class="grid">${others.map((p) => card(p, lang)).join('')}</div></section>` : ''}`;
   return layout({ lang, title: m.title, desc: m.lede, path: `/blog/${post.slug}/`, body, active: 'blog' });

@@ -85,3 +85,18 @@ document.querySelectorAll('.gh-btn[data-repo]').forEach(async (a) => {
     sessionStorage.setItem(key, n); show(n);
   } catch {}
 });
+
+// table of contents: highlight the section being read
+const toc = document.querySelector('.toc');
+if (toc) {
+  const links = [...toc.querySelectorAll('ol a')];
+  const heads = links.map((a) => document.getElementById(a.hash.slice(1)));
+  const count = toc.querySelector('.toc-c b');
+  const mark = () => {
+    let k = 0;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.3) k = i; });
+    links.forEach((a, i) => a.classList.toggle('on', i === k));
+    count.textContent = String(k + 1).padStart(2, '0');
+  };
+  addEventListener('scroll', mark, { passive: true }); mark();
+}
