@@ -11,14 +11,14 @@ const BASE = (process.env.BASE || '').replace(/\/$/, '');
 const REPO = process.env.GITHUB_REPOSITORY; // "owner/name" on GitHub Actions
 let cfg = JSON.parse(await fs.readFile(path.join(ROOT, 'site.config.json'), 'utf8'));
 
-// `kitSite` is only for Quire's own homepage (the guide site). Copies of the template never see it.
+// `kitSite` is only for Motiflog's own homepage (the guide site). Copies of the template never see it.
 const merge = (a, b) => {
   if (Array.isArray(b) || typeof b !== 'object' || b === null) return b;
   const o = { ...a };
   for (const k in b) o[k] = merge(a?.[k], b[k]);
   return o;
 };
-if (cfg.kitSite && (REPO ? REPO.toLowerCase() === (cfg.kitRepo || '').toLowerCase() : process.env.QUIRE_KIT)) cfg = merge(cfg, cfg.kitSite);
+if (cfg.kitSite && (REPO ? REPO.toLowerCase() === (cfg.kitRepo || '').toLowerCase() : process.env.MOTIFLOG_KIT)) cfg = merge(cfg, cfg.kitSite);
 
 // {owner} / {repo} placeholders → your GitHub account and repository, so a fresh copy is already "yours"
 const [OWNER, RNAME] = REPO ? REPO.split('/') : [process.env.USER || 'me', path.basename(ROOT)];
@@ -31,7 +31,7 @@ const LANGS = Object.keys(cfg.langs);
 // zero-config on GitHub Actions: site URL and repo link fill themselves in
 cfg.url = (process.env.SITE_URL || cfg.url || '').replace(/\/$/, '');
 cfg.github = cfg.github || (REPO ? `https://github.com/${REPO}` : '');
-cfg.kit ||= { name: 'Quire', url: 'https://github.com/AnYejun/quire' };
+cfg.kit ||= { name: 'Motiflog', url: 'https://github.com/AnYejun/motiflog' };
 cfg.nav ||= ['blog', 'about'];
 const external = (h) => /^https?:/.test(h);
 const ctaHref = (lang) => { const h = cfg.cta || '/blog/#latest'; return external(h) ? h : url(`/${lang}${h}`); };
@@ -68,8 +68,8 @@ const SUN = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke=
 
 const GH = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>`;
 
-// Quire mark: a folded gathering of pages
-const QUIRE = `<svg class="quire" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.6 4.4 3.5 5v12.5c3.1-.6 6-.2 8.5 1.5 2.5-1.7 5.4-2.1 8.5-1.5V5c-3.1-.6-6-.2-8.5 1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.5V19" stroke="currentColor" stroke-width="1.7"/></svg>`;
+// Motiflog mark: a folded gathering of pages
+const MOTIFLOG = `<svg class="motiflog" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6.6 4.4 3.5 5v12.5c3.1-.6 6-.2 8.5 1.5 2.5-1.7 5.4-2.1 8.5-1.5V5c-3.1-.6-6-.2-8.5 1.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.5V19" stroke="currentColor" stroke-width="1.7"/></svg>`;
 
 function thumb(post, lang) {
   const tag = esc(post[lang]?.tag || '');
@@ -151,7 +151,7 @@ ${body}
     <a class="brand small" href="${url(`/${lang}/`)}">${MARK}<span>${cfg.name}</span></a>
     <p>${esc(L.footer)}</p>
     ${cfg.github ? `<a class="mono" href="${cfg.github}">${L.source} ↗</a>` : ''}
-    <a class="powered mono" href="${cfg.kit.url}">${L.poweredBy} <b>${QUIRE}${esc(cfg.kit.name)}</b></a>
+    <a class="powered mono" href="${cfg.kit.url}">${L.poweredBy} <b>${MOTIFLOG}${esc(cfg.kit.name)}</b></a>
   </div>
 </footer>
 <script type="module" src="${url('/assets/site.js')}"></script>

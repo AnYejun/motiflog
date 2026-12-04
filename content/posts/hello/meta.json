@@ -4,12 +4,12 @@
   "thumb": "mark",
   "ko": {
     "title": "첫 장을 펼치며",
-    "lede": "Quire로 만든 첫 글이에요. 이 글을 고치거나 지우고 나만의 글을 써보세요.",
+    "lede": "Motiflog로 만든 첫 글이에요. 이 글을 고치거나 지우고 나만의 글을 써보세요.",
     "tag": "첫 장"
   },
   "en": {
     "title": "Opening the first page",
-    "lede": "The first post made with Quire. Edit or delete it and write your own.",
+    "lede": "The first post made with Motiflog. Edit or delete it and write your own.",
     "tag": "Page one"
   }
 }

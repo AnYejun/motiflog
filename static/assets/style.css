@@ -507,8 +507,8 @@ main { margin-top: -80px; padding-top: 80px; }
 /* footer: powered by */
 .powered { color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
 .powered b { display: inline-flex; gap: 5px; align-items: center; color: var(--fg); font-weight: 500; }
-.powered .quire { width: 16px; height: 16px; transition: transform .7s var(--ease-spring); }
-.powered:hover .quire { transform: rotateY(180deg); }
+.powered .motiflog { width: 16px; height: 16px; transition: transform .7s var(--ease-spring); }
+.powered:hover .motiflog { transform: rotateY(180deg); }
 
 @media (prefers-reduced-motion: reduce) {
   .rv, .hero h1 .w, .hero-sub, .hero-actions { opacity: 1 !important; transform: none !important; filter: none !important; }

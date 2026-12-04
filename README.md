@@ -1,14 +1,14 @@
-# Quire
+# Motiflog
 
 **링크 하나로, 만지며 읽는 블로그.** One link. A blog you can touch.
 
-Quire는 움직이는 삽화(interactive illustration)를 넣을 수 있는 무료 블로그 키트예요. 설치 없이 GitHub에서 5분이면 한국어·영어 블로그가 생겨요.
-Quire is a free, dependency-free blog kit with illustrations you can drag, type into and play with. Korean + English, deployed free on GitHub Pages.
+Motiflog는 움직이는 삽화(interactive illustration)를 넣을 수 있는 무료 블로그 키트예요. 설치 없이 GitHub에서 5분이면 한국어·영어 블로그가 생겨요.
+Motiflog is a free, dependency-free blog kit with illustrations you can drag, type into and play with. Korean + English, deployed free on GitHub Pages.
 
-📖 **안내서 / Guide:** https://anyejun.github.io/quire/ko/guide/ · [English](https://anyejun.github.io/quire/en/guide/)
-✨ **Made with Quire:** [codexofanyed](https://anyejun.github.io/codexofanyed)
+📖 **안내서 / Guide:** https://anyejun.github.io/motiflog/ko/guide/ · [English](https://anyejun.github.io/motiflog/en/guide/)
+✨ **Made with Motiflog:** [codexofanyed](https://anyejun.github.io/codexofanyed)
 
-> *quire* — 코덱스(codex)를 이루는 종이 묶음. A gathering of folded pages, the unit a codex is bound from.
+> **Motif + log.** [Motif](https://motif-landing.fly.dev)가 만든 블로그 키트예요. A blog kit from the makers of Motif.
 
 ---
 
@@ -16,7 +16,7 @@ Quire is a free, dependency-free blog kit with illustrations you can drag, type 
 
 | | 한국어 | English |
 |---|---|---|
-| 1 | [**Use this template**](https://github.com/AnYejun/quire/generate) → 이름 정하고 **Public**으로 생성 | [**Use this template**](https://github.com/AnYejun/quire/generate) → name it, keep it **Public** |
+| 1 | [**Use this template**](https://github.com/AnYejun/motiflog/generate) → 이름 정하고 **Public**으로 생성 | [**Use this template**](https://github.com/AnYejun/motiflog/generate) → name it, keep it **Public** |
 | 2 | **Settings → Pages → Source: GitHub Actions** | **Settings → Pages → Source: GitHub Actions** |
 | 3 | **Actions → Deploy to GitHub Pages → Run workflow** | **Actions → Deploy to GitHub Pages → Run workflow** |
 | 4 | `https://<아이디>.github.io/<저장소>/` 완성 🎉 | Open `https://<user>.github.io/<repo>/` 🎉 |
@@ -98,7 +98,7 @@ Helpers: `stage(fig, badge)`, `svgEl(tag, attrs, parent)`, `onVisible(el, cb)`, 
 | `nav` | 상단 메뉴 = `content/pages/` 폴더 이름들 / top menu = page folder names |
 | `cta` | 상단 버튼 링크 (기본 `/blog/#latest`) / header button link |
 | `langs` | 언어별 모든 문구. 키를 지우거나 추가해서 언어 변경 / all UI copy per language |
-| `kitRepo`, `kitSite` | Quire 홈페이지 전용. 지워도 돼요. / Only for Quire's own homepage — safe to delete |
+| `kitRepo`, `kitSite` | Motiflog 홈페이지 전용. 지워도 돼요. / Only for Motiflog's own homepage — safe to delete |
 
 ## 로컬 / Local
 
@@ -112,8 +112,8 @@ BASE=/repo node build.mjs   # sub-path build
 ## 업데이트 받기 / Getting updates
 
 ```bash
-git remote add quire https://github.com/AnYejun/quire.git
-git pull quire main --allow-unrelated-histories   # first time
+git remote add motiflog https://github.com/AnYejun/motiflog.git
+git pull motiflog main --allow-unrelated-histories   # first time
 ```
 
-MIT © anyed — Powered by Quire 문구는 남겨주시면 기뻐요. Keeping "Powered by Quire" is appreciated, not required.
+MIT © anyed — Powered by Motiflog 문구는 남겨주시면 기뻐요. Keeping "Powered by Motiflog" is appreciated, not remotiflogd.

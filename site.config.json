@@ -5,8 +5,8 @@
   "github": "",
   "accent": "mono",
   "kit": {
-    "name": "Quire",
-    "url": "https://anyejun.github.io/quire"
+    "name": "Motiflog",
+    "url": "https://anyejun.github.io/motiflog"
   },
   "defaultLang": "ko",
   "nav": [
@@ -86,32 +86,32 @@
       "poweredBy": "Powered by"
     }
   },
-  "kitRepo": "AnYejun/quire",
+  "kitRepo": "AnYejun/motiflog",
   "kitSite": {
-    "name": "Quire",
+    "name": "Motiflog",
     "author": "anyed",
     "nav": [
       "guide",
       "blog"
     ],
     "hidePages": [],
-    "cta": "https://github.com/AnYejun/quire/generate",
+    "cta": "https://github.com/AnYejun/motiflog/generate",
     "langs": {
       "ko": {
         "cta": "템플릿으로 시작하기",
         "heroTitle": "링크 하나로, 만지며 읽는 블로그.",
-        "heroSub": "Quire는 움직이는 삽화를 넣을 수 있는 무료 블로그 키트예요. 설치 없이 GitHub에서 5분이면 내 블로그가 생겨요.",
+        "heroSub": "Motiflog는 Motif가 만든 무료 블로그 키트예요. 움직이는 삽화를 넣을 수 있고, 설치 없이 GitHub에서 5분이면 내 블로그가 생겨요.",
         "heroNote": "<a href=\"guide/\">안내서 읽기 →</a>",
         "latest": "예시 글",
-        "footer": "Quire — 만지며 읽는 블로그 키트. 무료 · 오픈소스 (MIT)."
+        "footer": "Motiflog — 만지며 읽는 블로그 키트. 무료 · 오픈소스 (MIT)."
       },
       "en": {
         "cta": "Use this template",
         "heroTitle": "One link. A blog you can touch.",
-        "heroSub": "Quire is a free blog kit with illustrations that move. No installs — your own blog on GitHub in five minutes.",
+        "heroSub": "Motiflog is a free blog kit from the makers of Motif, with illustrations that move. No installs — your own blog on GitHub in five minutes.",
         "heroNote": "<a href=\"guide/\">Read the guide →</a>",
         "latest": "Example posts",
-        "footer": "Quire — a blog kit you read with your hands. Free and open source (MIT)."
+        "footer": "Motiflog — a blog kit you read with your hands. Free and open source (MIT)."
       }
     }
   }
