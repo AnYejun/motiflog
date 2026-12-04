@@ -161,3 +161,16 @@ svg.chev { width: 11px; height: 11px; flex: none; transition: transform .35s var
   .lx-cells { grid-template-columns: 1fr; }
   .lx-cta-art { left: 0; top: 40%; }
 }
+
+/* centred copy */
+.lx-hero-in, .lx-cta-in { text-align: center; }
+.lx-hero .kicker, .lx-cta .kicker { justify-content: center; }
+.lx-hero .hl, .lx-cta .hl { margin-left: 0; }
+.lx-sub { margin-left: auto; margin-right: auto; }
+.lx-actions { justify-content: center; }
+.landing .sec-head { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+.landing .sec-head .kicker { justify-content: center; }
+.landing .sec-head::after { left: 50%; transform: translateX(-50%); }
+.lx-cta-art { left: 0; opacity: .7; }
+.landing .illus .stage, .landing .illus .stage::before, .landing .seg, .landing .seg button, .landing .tk, .landing .tk-input, .landing .btn-ghost, .landing .dp-inputs input, .landing .dp-browser, .landing .bz-code { border-radius: 0; }
+.landing .illus .stage { border: 1px solid var(--line); }
