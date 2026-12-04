@@ -1,0 +1,7 @@
+<p>The rounded corner of a logo, the curve of a letter, the soft ease of a screen transition. Most of them are drawn with a single <strong>cubic Bézier curve</strong> — and that curve needs only four points, eight numbers.</p>
+<figure class="illus" data-illus="line"><figcaption>Drag the four points. The orange ones (P1, P2) never touch the curve, but they pull it.</figcaption></figure>
+<h2>Points that pass, points that pull</h2>
+<p>P0 and P3 are where the curve starts and ends; it always passes through them. P1 and P2 are different. The curve never reaches them — it bends toward them instead, like a magnet.</p>
+<h2>Split the line, then split again</h2>
+<p>To find a point on the curve, take each pair of neighbouring points and mark the spot a fraction t along the way. Then do the same between those new points, and repeat until only one is left. This is <strong>de Casteljau’s algorithm</strong>. Press play and watch t sweep from 0 to 1, drawing the curve as it goes.</p>
+<p>So a curve is nothing but splitting straight lines, over and over. Something that looks complex turning out to be a stack of the simplest move — to me that is the real joy of drawing with code.</p>

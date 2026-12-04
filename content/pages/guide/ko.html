@@ -1,0 +1,86 @@
+<p class="lede">GitHub 계정 하나면 충분해요. 설치할 것도, 돈 낼 것도 없습니다. 아래 순서대로 따라 하면 5분 뒤에 <b>움직이는 삽화가 있는 내 블로그</b>가 인터넷에 열려 있어요.</p>
+
+<figure class="illus" data-illus="deploy"><figcaption>내 아이디와 저장소 이름을 넣어보세요. 블로그 주소가 이렇게 정해져요.</figcaption></figure>
+
+<div class="step"><span class="n">01</span>
+<h2>템플릿으로 저장소 만들기</h2>
+<p><a href="https://github.com/AnYejun/quire/generate">이 링크</a>를 열거나, <a href="https://github.com/AnYejun/quire">Quire 저장소</a>에서 초록색 <kbd>Use this template</kbd> → <kbd>Create a new repository</kbd>를 누르세요.</p>
+<ul>
+<li><b>Repository name</b> — 블로그 주소가 됩니다. <code>blog</code>라고 쓰면 <code>https://아이디.github.io/blog/</code>, <code>아이디.github.io</code>라고 쓰면 <code>https://아이디.github.io/</code>예요.</li>
+<li><b>Public</b>을 고르세요. 무료 GitHub Pages는 공개 저장소에서 동작해요.</li>
+</ul>
+</div>
+
+<div class="step"><span class="n">02</span>
+<h2>Pages 켜기</h2>
+<p>새 저장소에서 <kbd>Settings</kbd> → 왼쪽 메뉴 <kbd>Pages</kbd> → <b>Build and deployment</b>의 <b>Source</b>를 <kbd>GitHub Actions</kbd>로 바꾸세요. 저장 버튼은 따로 없어요.</p>
+</div>
+
+<div class="step"><span class="n">03</span>
+<h2>배포 버튼 누르기</h2>
+<p><kbd>Actions</kbd> 탭 → 왼쪽의 <b>Deploy to GitHub Pages</b> → 오른쪽 <kbd>Run workflow</kbd> → <kbd>Run workflow</kbd>.</p>
+<p>1분쯤 지나 초록색 체크가 뜨면 끝이에요. 실행 결과 안의 주소를 누르면 내 블로그가 열립니다.</p>
+<div class="callout"><b>빨간 X가 보여도 괜찮아요.</b> 저장소가 만들어질 때 Pages를 켜기 전에 한 번 자동 실행돼서 실패한 거예요. 2단계를 마쳤다면 위처럼 다시 실행하면 됩니다.</div>
+</div>
+
+<div class="step"><span class="n">04</span>
+<h2>이미 내 블로그예요</h2>
+<p>블로그 이름은 저장소 이름으로, 글쓴이는 내 GitHub 아이디로 <b>자동으로</b> 채워져 있어요. 바꾸고 싶다면 저장소에서 <code>site.config.json</code>을 열고 연필 아이콘을 눌러 고친 다음 <kbd>Commit changes</kbd>.</p>
+<pre><code>"name": "{repo}",        ← 블로그 이름 (예: "나의 노트")
+"author": "{owner}",     ← 글쓴이
+"accent": "mono",        ← "mono" 흑백 / "color" 주황 포인트
+"heroTitle": "만지며 읽는 글.",   ← 첫 화면 큰 글씨</code></pre>
+<p>무엇이든 저장(commit)하면 자동으로 다시 배포돼요. 1분 뒤 새로고침.</p>
+</div>
+
+<div class="step"><span class="n">05</span>
+<h2>첫 글 쓰기</h2>
+<p>글 하나는 폴더 하나예요. 폴더 이름이 주소가 됩니다.</p>
+<ol>
+<li><code>content/posts</code> 폴더에서 <kbd>Add file</kbd> → <kbd>Create new file</kbd>.</li>
+<li>파일 이름 칸에 <code>my-first-post/meta.json</code>을 입력하세요. <code>/</code>를 치면 폴더가 저절로 생겨요.</li>
+<li>아래 내용을 붙여 넣고 저장합니다.</li>
+</ol>
+<pre><code>{
+  "date": "2026-12-10",
+  "kind": "note",
+  "thumb": "curve",
+  "ko": { "title": "첫 글", "lede": "한 줄 요약", "tag": "Hello" },
+  "en": { "title": "First post", "lede": "One-line summary", "tag": "Hello" }
+}</code></pre>
+<p>같은 폴더에 <code>ko.html</code>(한국어 본문)과 <code>en.html</code>(영어 본문)을 만들어요. 본문은 <code>&lt;p&gt;문단&lt;/p&gt;</code>, <code>&lt;h2&gt;소제목&lt;/h2&gt;</code>처럼 씁니다.</p>
+<div class="callout"><b>한 언어로만 쓰고 싶다면</b> <code>site.config.json</code>의 <code>langs</code>에서 안 쓰는 언어 덩어리를 지우세요. 해당 언어 파일이 없는 글은 그 언어에서 숨겨져요.</div>
+<p><code>kind</code>는 <code>letter</code> 편지 · <code>note</code> 노트 · <code>tech</code> 기술 노트 · <code>essay</code> 에세이, <code>thumb</code>는 <code>mark</code> · <code>prompt</code> · <code>curve</code> · <code>graph</code> 중에서 고르세요. 예시 글 <code>hello</code>는 지워도 돼요.</p>
+</div>
+
+<div class="step"><span class="n">06</span>
+<h2>움직이는 삽화 넣기</h2>
+<p>본문 안에 이 한 줄이면 됩니다.</p>
+<pre><code>&lt;figure class="illus" data-illus="tokens"&gt;
+  &lt;figcaption&gt;블록 위에 커서를 올려보세요.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+<table>
+<tr><th>이름</th><th>무엇</th></tr>
+<tr><td><code>codex</code></td><td>끌어서 넘기는 책</td></tr>
+<tr><td><code>tokens</code></td><td>문장을 블록으로 나누고 서로 잇는 곡선</td></tr>
+<tr><td><code>line</code></td><td>점을 끄는 베지어 곡선</td></tr>
+<tr><td><code>topology</code></td><td>1:1 · 1:N · N:1 관계 그래프</td></tr>
+<tr><td><code>leverage</code></td><td>슬라이더로 움직이는 곱셈 모형</td></tr>
+<tr><td><code>deploy</code></td><td>이 페이지 맨 위의 배포 그림</td></tr>
+</table>
+<p>나만의 삽화를 만들고 싶다면 <code>static/assets/illus.js</code>에 함수 하나를 추가하면 돼요. 방법은 <a href="https://github.com/AnYejun/quire#readme">README</a>에 있어요.</p>
+</div>
+
+<div class="step"><span class="n">07</span>
+<h2>더 나아가기 (선택)</h2>
+<ul>
+<li><b>내 컴퓨터에서 미리 보기</b> — Node.js를 설치하고 저장소를 내려받아 <code>npm run dev</code> → <code>http://localhost:4321</code>.</li>
+<li><b>내 도메인 연결</b> — <kbd>Settings</kbd> → <kbd>Pages</kbd> → <b>Custom domain</b>.</li>
+<li><b>색과 로고</b> — <code>static/assets/style.css</code> 맨 위의 색 변수, 로고는 <code>build.mjs</code>의 <code>MARK</code>.</li>
+</ul>
+</div>
+
+<h2>자주 묻는 것</h2>
+<p><b>돈이 드나요?</b> 아니요. 공개 저장소의 GitHub Pages와 Actions는 무료예요.</p>
+<p><b>주소가 404예요.</b> 2단계의 Source가 <kbd>GitHub Actions</kbd>인지 확인하고, Actions 탭에서 초록 체크가 떴는지 보세요. 처음엔 몇 분 걸리기도 해요.</p>
+<p><b>코드를 몰라도 되나요?</b> 네. 글은 GitHub 웹에서 파일을 만들고 고치는 것만으로 쓸 수 있어요.</p>

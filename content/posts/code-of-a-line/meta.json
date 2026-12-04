@@ -1,0 +1,7 @@
+{
+  "date": "2026-11-24",
+  "kind": "note",
+  "thumb": "curve",
+  "ko": { "title": "선 하나의 코드", "lede": "화면 위의 매끄러운 곡선은 숫자 여덟 개로 이루어져 있습니다. 베지어 곡선을 직접 끌어봅니다.", "tag": "Bézier" },
+  "en": { "title": "The code of a single line", "lede": "Every smooth curve on your screen is eight numbers. Drag a Bézier curve and see.", "tag": "Bézier" }
+}
