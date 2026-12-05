@@ -266,3 +266,26 @@ svg.chev { width: 11px; height: 11px; flex: none; transition: transform .35s var
   text-shadow: var(--t) 0 #fff, calc(var(--t) * -1) 0 #fff, 0 var(--t) #fff, 0 calc(var(--t) * -1) #fff,
     calc(var(--t) * .7) calc(var(--t) * .7) #fff, calc(var(--t) * -.7) calc(var(--t) * .7) #fff, calc(var(--t) * .7) calc(var(--t) * -.7) #fff, calc(var(--t) * -.7) calc(var(--t) * -.7) #fff; }
 .lx-wall p { font-weight: 400; color: #2a2a2d; text-shadow: 1.2px 0 #2a2a2d, -1.2px 0 #2a2a2d, 0 1.2px #2a2a2d, 0 -1.2px #2a2a2d; }
+
+/* ---------------------------------------------------------------- no boxes: the page is the paper */
+.lx-hero { padding-bottom: 0; }
+.lx-wall { inset: 10px 0 auto; height: 560px; }
+.lx-script { margin-top: 120px; }
+.lx-gh { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; font-size: 16px; color: #8c8c88; transition: color .25s; }
+.lx-gh svg:not(.chev) { width: 18px; height: 18px; }
+.lx-gh:hover { color: #fff; }
+.lx-gh:hover svg.chev { transform: translateX(3px); }
+.lx-stats { margin-top: 150px; }
+.lx-card, .lx-frame, .lx-cta-in, .lx-faq details { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+.lx-card::before, .lx-frame-wrap::before { display: none; }
+.lx-tablist { background: none; border: 0; }
+.lx-pane-copy { border-right-color: transparent; }
+.lx-bar, .lx-tree { border-color: transparent; }
+.lx-snip, .lx-ext, .lx-env div, .lx-chip { background: none; }
+.lx-faq { gap: 0; }
+.lx-faq details { padding: 0; border-bottom: 1px solid rgba(255,255,255,.07) !important; }
+.lx-b { padding: 28px 8px; }
+.lx-cta-in { padding: 40px 0; }
+.lx-env div, .lx-env .k { border: 0 !important; background: none !important; padding: 6px 0; }
+.lx-env div:not(.k) { border-bottom: 1px solid rgba(255,255,255,.07) !important; }
+.lx-show-art { -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
