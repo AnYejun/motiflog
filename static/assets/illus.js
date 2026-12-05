@@ -982,4 +982,291 @@ function diagram(fig, lang) {
   st.innerHTML = `<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fig.querySelector('figcaption')?.textContent || ''}"><g class="dg-line">${body}</g></svg>`;
 }
 
-export const illustrations = { field, dots, unbundle, diagram, codex, tokens, line, topology, leverage, deploy };
+
+/* ------------------------------------------------------------------ */
+/* sketch — picture-book figures for a paper-like blog                 */
+/*   ink that gently boils, hatch fills, little characters with eyes,  */
+/*   and labels set like a LaTeX figure (KaTeX fonts + a hand font).   */
+/* ------------------------------------------------------------------ */
+const SK = { ink: '#eef0f3', blue: '#8aa3ff', red: '#ff8a7f', yellow: '#ffd66b', mint: '#7fe0c2', lilac: '#c4a8ff', dark: '#121317' };
+let skN = 0;
+const f1 = (n) => Math.round(n * 10) / 10;
+function skSmooth(p) {
+  if (p.length < 3) return 'M' + p.map((q) => f1(q[0]) + ' ' + f1(q[1])).join('L');
+  let d = `M${f1(p[0][0])} ${f1(p[0][1])}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (e[0] - b[0]) / 6)} ${f1(c[1] - (e[1] - b[1]) / 6)} ${f1(c[0])} ${f1(c[1])}`;
+  }
+  return d;
+}
+function skCanvas(fig, w, h, label) {
+  const st = stage(fig);
+  st.classList.add('sk');
+  const id = 'sk' + ++skN;
+  const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, class: 'sk-svg', role: 'img', 'aria-label': label }, st);
+  const defs = svgEl('defs', {}, svg);
+  const flt = svgEl('filter', { id: id + 'w', x: '-4%', y: '-4%', width: '108%', height: '108%' }, defs);
+  const turb = svgEl('feTurbulence', { type: 'fractalNoise', baseFrequency: '0.03', numOctaves: 2, seed: 1, result: 'n' }, flt);
+  svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: 'n', scale: 3, xChannelSelector: 'R', yChannelSelector: 'G' }, flt);
+  for (const [k, c] of Object.entries(SK)) {
+    const pt = svgEl('pattern', { id: `${id}h${k}`, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-38)' }, defs);
+    svgEl('line', { x1: 1, y1: 0, x2: 1, y2: 7, stroke: c, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, pt);
+  }
+  const g = svgEl('g', { filter: `url(#${id}w)` }, svg);   // ink: wobbles and boils
+  const t = svgEl('g', { class: 'sk-type' }, svg);           // type: crisp, like a paper
+  const sk = { st, svg, g, t, hatch: (k) => `url(#${id}h${k})`, visible: false };
+  let last = 0, seed = 1;
+  onVisible(st, (v) => { sk.visible = v; });
+  if (!reduced) {
+    const boil = (ms) => { if (sk.visible && ms - last > 140) { last = ms; seed = (seed % 4) + 1; turb.setAttribute('seed', seed); } requestAnimationFrame(boil); };
+    requestAnimationFrame(boil);
+  }
+  sk.point = (e) => toSvgPoint(svg, e);
+  return sk;
+}
+// a stroke drawn twice, the second a little off — like a pen going over a line again
+function skInk(parent, d, attrs = {}) {
+  const a = { d, fill: 'none', stroke: SK.ink, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...attrs };
+  const g = svgEl('g', {}, parent);
+  const p1 = svgEl('path', a, g);
+  const p2 = svgEl('path', { ...a, 'stroke-width': (+a['stroke-width'] || 2) * 0.55, opacity: 0.4, transform: 'translate(.9 -.7)' }, g);
+  return { g, set: (dd) => { p1.setAttribute('d', dd); p2.setAttribute('d', dd); }, p1, p2 };
+}
+function skText(parent, x, y, str, cls, attrs = {}) {
+  const e = svgEl('text', { x, y, class: cls, ...attrs }, parent);
+  e.textContent = str;
+  return e;
+}
+// math label: italic letters, upright digits and punctuation, set in KaTeX's Computer Modern
+function skMath(parent, x, y, src, attrs = {}) {
+  const e = svgEl('text', { x, y, class: 'sk-math', ...attrs }, parent);
+  for (const part of src.match(/[A-Za-z]+|[^A-Za-z]+/g) || []) {
+    const s = svgEl('tspan', { class: /[A-Za-z]/.test(part) ? 'i' : 'u' }, e);
+    s.textContent = part;
+  }
+  return e;
+}
+function skArrow(parent, x1, y1, cx, cy, x2, y2, color = SK.ink) {
+  skInk(parent, `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`, { stroke: color, 'stroke-width': 1.8 });
+  const ang = Math.atan2(y2 - cy, x2 - cx), L = 9;
+  const h = (da) => `${f1(x2 - L * Math.cos(ang + da))} ${f1(y2 - L * Math.sin(ang + da))}`;
+  skInk(parent, `M${h(0.45)}L${x2} ${y2}L${h(-0.45)}`, { stroke: color, 'stroke-width': 1.8 });
+}
+function skHeart(parent, x, y, s = 1, color = SK.red) {
+  return svgEl('path', { d: `M0 3c-5-4-9-7-9-11a4.5 4.5 0 0 1 9-1a4.5 4.5 0 0 1 9 1c0 4-4 7-9 11z`, fill: color, stroke: SK.ink, 'stroke-width': 1.2, transform: `translate(${x} ${y}) scale(${s})` }, parent);
+}
+
+// A little character. Breathes, blinks, looks at things, hops when something happens.
+function critter(parent, o = {}) {
+  const r = o.r || 24, color = o.color || SK.blue;
+  const root = svgEl('g', { class: 'sk-critter' }, parent);
+  const body = svgEl('g', {}, root);
+  const sw = Math.max(1.4, r / 13);
+  for (const s of [-1, 1]) svgEl('ellipse', { cx: s * r * 0.42, cy: r * 0.9, rx: r * 0.27, ry: r * 0.15, fill: color, stroke: SK.ink, 'stroke-width': sw * 0.8 }, body);
+  if (o.antenna) {
+    svgEl('path', { d: `M0 ${-r * 0.92}q${r * 0.2} ${-r * 0.3} ${r * 0.06} ${-r * 0.58}`, stroke: SK.ink, 'stroke-width': sw * 0.9, fill: 'none', 'stroke-linecap': 'round' }, body);
+    svgEl('circle', { cx: r * 0.06, cy: -r * 1.56, r: r * 0.14, fill: SK.yellow, stroke: SK.ink, 'stroke-width': sw * 0.7 }, body);
+  }
+  if (o.leaf) svgEl('path', { d: `M0 ${-r * 0.9}c${-r * 0.1} ${-r * 0.4} ${r * 0.35} ${-r * 0.6} ${r * 0.5} ${-r * 0.5}c${-r * 0.1} ${r * 0.3} ${-r * 0.3} ${r * 0.45} ${-r * 0.5} ${r * 0.5}z`, fill: SK.mint, stroke: SK.ink, 'stroke-width': sw * 0.7 }, body);
+  svgEl('ellipse', { cx: 0, cy: 0, rx: r, ry: r * 0.94, fill: color, stroke: SK.ink, 'stroke-width': sw }, body);
+  svgEl('path', { d: `M${-r * 0.62} ${-r * 0.42}a${r * 0.75} ${r * 0.7} 0 0 1 ${r * 0.5} ${-r * 0.36}`, stroke: '#fff', 'stroke-width': sw * 0.9, fill: 'none', opacity: 0.55, 'stroke-linecap': 'round' }, body);
+  const face = svgEl('g', {}, body);
+  const eyes = [-1, 1].map((s) => {
+    const e = svgEl('g', {}, face);
+    svgEl('ellipse', { rx: r * 0.115, ry: r * 0.155, fill: SK.dark }, e);
+    svgEl('circle', { cx: r * 0.04, cy: -r * 0.06, r: r * 0.045, fill: '#fff' }, e);
+    return { e, s };
+  });
+  for (const s of [-1, 1]) svgEl('ellipse', { cx: s * r * 0.6, cy: r * 0.2, rx: r * 0.14, ry: r * 0.08, fill: '#ff6f91', opacity: 0.5 }, face);
+  const mouth = svgEl('path', { d: `M${-r * 0.13} ${r * 0.22}q${r * 0.13} ${r * 0.14} ${r * 0.26} 0`, stroke: SK.dark, 'stroke-width': sw * 0.85, fill: 'none', 'stroke-linecap': 'round' }, face);
+  let label;
+  if (o.label) label = skText(root, 0, r * 1.62, o.label, 'sk-hand sk-c');
+  const hop = new Spring(0, 240, 13);
+  const c = {
+    x: o.x || 0, y: o.y || 0, rot: 0, look: null, sleep: !!o.sleep, mood: 'smile',
+    phase: Math.random() * 6, blinkAt: 1 + Math.random() * 3, root,
+    hop(v = 230) { if (!reduced) hop.vel += v; },
+    setMood(m) {
+      if (m === c.mood) return; c.mood = m;
+      mouth.setAttribute('d', m === 'o' ? `M${-r * 0.07} ${r * 0.28}a${r * 0.07} ${r * 0.09} 0 1 0 ${r * 0.14} 0a${r * 0.07} ${r * 0.09} 0 1 0 ${-r * 0.14} 0`
+        : m === 'flat' ? `M${-r * 0.12} ${r * 0.28}h${r * 0.24}` : `M${-r * 0.13} ${r * 0.22}q${r * 0.13} ${r * 0.14} ${r * 0.26} 0`);
+    },
+    update(t, dt) {
+      const bob = reduced ? 0 : Math.sin(t * 2.3 + c.phase) * r * 0.04;
+      const sq = reduced ? 0 : Math.sin(t * 4.6 + c.phase) * 0.022 + clamp(hop.vel / 4000, -0.12, 0.12);
+      const h = hop.step(dt);
+      root.setAttribute('transform', `translate(${f1(c.x)} ${f1(c.y + bob - h)}) rotate(${f1(c.rot)})`);
+      body.setAttribute('transform', `translate(0 ${r}) scale(${(1 + sq).toFixed(3)} ${(1 - sq).toFixed(3)}) translate(0 ${-r})`);
+      let lx = 0, ly = 0;
+      if (c.look) { const dx = c.look.x - c.x, dy = c.look.y - c.y, L = Math.hypot(dx, dy) || 1; lx = (dx / L) * r * 0.1 * Math.min(1, L / 60); ly = (dy / L) * r * 0.08 * Math.min(1, L / 60); }
+      let sy = 1;
+      if (c.sleep) sy = 0.12;
+      else if (t > c.blinkAt) { sy = 0.1; if (t > c.blinkAt + 0.13) c.blinkAt = t + 2 + Math.random() * 3.5; }
+      eyes.forEach(({ e, s }) => e.setAttribute('transform', `translate(${f1(s * r * 0.34 + lx)} ${f1(-r * 0.08 + ly)}) scale(1 ${sy})`));
+    },
+  };
+  return c;
+}
+function skLoop(sk, fn) {
+  let prev = performance.now(), t0 = prev;
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    if (sk.visible) fn((now - t0) / 1000, dt);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+/* sketch plot: what AI can do vs. what a person can do, over time */
+function skplot(fig, lang) {
+  const W = 720, H = 430, X0 = 86, X1 = 650, Y0 = 360, Y1 = 64;
+  const sk = skCanvas(fig, W, H, tr(lang, 'AI와 사람이 할 수 있는 일의 변화를 그린 그래프', 'A graph of what AI and people can do over time'));
+  const { g, t: T } = sk;
+  const A0 = 2022, A1 = 2030;
+  const px = (y) => X0 + ((y - A0) / (A1 - A0)) * (X1 - X0);
+  const py = (v) => Y0 - v * (Y0 - Y1);
+  const fA = (y) => 0.05 + 0.88 / (1 + Math.exp(-1.2 * (y - 2026.2)));
+  const fH = (y) => 0.34 + 0.03 * (y - A0);
+  let cross = A0; for (let y = A0; y < A1; y += 0.01) if (fA(y) > fH(y)) { cross = y; break; }
+
+  // axes
+  skInk(g, `M${X0} ${Y0 + 8}L${X0} ${Y1 - 26}`);
+  skInk(g, `M${X0 - 8} ${Y0}L${X1 + 34} ${Y0}`);
+  skInk(g, `M${X0 - 6} ${Y1 - 18}L${X0} ${Y1 - 28}L${X0 + 6} ${Y1 - 18}`);
+  skInk(g, `M${X1 + 24} ${Y0 - 6}L${X1 + 34} ${Y0}L${X1 + 24} ${Y0 + 6}`);
+  for (let y = A0; y <= A1; y++) {
+    skInk(g, `M${px(y)} ${Y0}L${px(y)} ${Y0 + 7}`, { 'stroke-width': 1.6 });
+    skText(T, px(y), Y0 + 27, String(y), 'sk-num sk-c');
+  }
+  skMath(T, X1 + 40, Y0 + 5, 't');
+  skMath(T, X0 - 14, Y1 - 36, 'C(t)', { 'text-anchor': 'end' });
+  skText(g, X0 + 14, Y1 - 30, tr(lang, '할 수 있는 일', 'what it can do'), 'sk-hand sk-dim');
+  skText(g, X1 + 6, Y0 + 52, tr(lang, '시간', 'time'), 'sk-hand sk-dim sk-c');
+
+  // future (faint, dashed) and past (solid)
+  const pts = (f, a, b) => { const o = []; for (let y = a; y <= b + 1e-6; y += 0.125) o.push([px(y), py(f(y))]); return o; };
+  skInk(g, skSmooth(pts(fA, A0, A1)), { stroke: SK.blue, 'stroke-width': 2, 'stroke-dasharray': '2 8', opacity: 0.45 });
+  skInk(g, skSmooth(pts(fH, A0, A1)), { stroke: SK.red, 'stroke-width': 2, 'stroke-dasharray': '2 8', opacity: 0.45 });
+  const zone = svgEl('path', { fill: sk.hatch('yellow'), opacity: 0.55 }, g);
+  const lineA = skInk(g, '', { stroke: SK.blue, 'stroke-width': 3.4 });
+  const lineH = skInk(g, '', { stroke: SK.red, 'stroke-width': 3.4 });
+  skMath(T, X1 + 30, py(fA(A1)) + 5, 'A(t)', { class: 'sk-math sk-blue' });
+  skMath(T, X1 + 30, py(fH(A1)) + 5, 'H(t)', { class: 'sk-math sk-red' });
+
+  // the moment the lines cross
+  const cx = px(cross), cy = py(fA(cross));
+  const star = svgEl('g', { opacity: 0 }, g);
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; skInk(star, `M${f1(cx + Math.cos(a) * 12)} ${f1(cy + Math.sin(a) * 12)}L${f1(cx + Math.cos(a) * 21)} ${f1(cy + Math.sin(a) * 21)}`, { stroke: SK.yellow, 'stroke-width': 2.2 }); }
+  const note = svgEl('g', { opacity: 0 }, g);
+  skText(note, cx + 82, cy + 92, tr(lang, '여기서 역전!', 'they cross here!'), 'sk-hand sk-yellow');
+  skArrow(note, cx + 76, cy + 76, cx + 40, cy + 66, cx + 14, cy + 22, SK.yellow);
+  const nowV = svgEl('g', {}, g);
+  const nowLine = svgEl('line', { y1: Y0, y2: Y1 - 10, stroke: SK.ink, 'stroke-width': 1.2, 'stroke-dasharray': '3 6', opacity: 0.35 }, nowV);
+  const readout = skMath(T, W - 18, 30, 't = 2022', { 'text-anchor': 'end', class: 'sk-math sk-big' });
+
+  const ai = critter(g, { r: 21, color: SK.blue, antenna: true, label: 'AI' });
+  const hu = critter(g, { r: 21, color: SK.red, leaf: true, label: tr(lang, '사람', 'human') });
+  const hint = skText(g, W / 2, H - 8, tr(lang, '← 그래프를 좌우로 끌어보세요 →', '← drag across the graph →'), 'sk-hand sk-dim sk-c');
+
+  let yr = A0, target = A0, auto = null, crossed = false, ended = false, pointer = null;
+  const setYr = (y) => {
+    yr = clamp(y, A0, A1);
+    const A = pts(fA, A0, yr), Hh = pts(fH, A0, yr);
+    A.push([px(yr), py(fA(yr))]); Hh.push([px(yr), py(fH(yr))]);
+    lineA.set(skSmooth(A)); lineH.set(skSmooth(Hh));
+    if (yr > cross) {
+      const up = pts(fA, cross, yr).concat([[px(yr), py(fA(yr))]]), dn = pts(fH, cross, yr).concat([[px(yr), py(fH(yr))]]).reverse();
+      zone.setAttribute('d', 'M' + up.concat(dn).map((q) => f1(q[0]) + ' ' + f1(q[1])).join('L') + 'Z');
+    } else zone.setAttribute('d', '');
+    star.setAttribute('opacity', yr > cross ? 1 : 0);
+    note.setAttribute('opacity', yr > cross + 0.4 ? 1 : 0);
+    nowLine.setAttribute('x1', px(yr)); nowLine.setAttribute('x2', px(yr));
+    readout.lastChild.textContent = ' = ' + Math.floor(yr);
+    if (yr > cross && !crossed) { crossed = true; hu.hop(260); hu.setMood('o'); ai.hop(180); }
+    if (yr <= cross && crossed) { crossed = false; hu.setMood('smile'); }
+    if (yr >= A1 - 0.01 && !ended) { ended = true; ai.hop(300); } else if (yr < A1 - 0.3) ended = false;
+  };
+  setYr(A0);
+  const slope = (f) => (Math.atan2(py(f(yr + 0.05)) - py(f(yr - 0.05)), px(yr + 0.05) - px(yr - 0.05)) * 180) / Math.PI;
+
+  let played = false;
+  onVisible(sk.st, (v) => { if (v && !played) { played = true; auto = { from: A0, t0: performance.now() }; } });
+  const toYr = (e) => { const p = sk.point(e); return A0 + ((p.x - X0) / (X1 - X0)) * (A1 - A0); };
+  sk.svg.addEventListener('pointerdown', (e) => { auto = null; target = toYr(e); sk.svg.setPointerCapture(e.pointerId); sk.drag = true; hint.setAttribute('opacity', 0); });
+  sk.svg.addEventListener('pointermove', (e) => { pointer = sk.point(e); if (sk.drag) target = toYr(e); });
+  sk.svg.addEventListener('pointerup', () => { sk.drag = false; });
+  sk.svg.addEventListener('pointerleave', () => { pointer = null; });
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+  skLoop(sk, (t, dt) => {
+    if (auto) { const k = clamp((performance.now() - auto.t0) / 7000, 0, 1); target = lerp(A0, A1, ease(k)); if (k >= 1) auto = null; }
+    if (Math.abs(target - yr) > 0.001) setYr(reduced ? target : lerp(yr, target, 1 - Math.exp(-dt * 10)));
+    ai.x = px(yr); ai.y = py(fA(yr)) - 21 * 1.05 - 4; ai.rot = slope(fA) * 0.35;
+    hu.x = px(yr); hu.y = py(fH(yr)) - 21 * 1.05 - 4; hu.rot = slope(fH) * 0.35;
+    if (Math.abs(ai.y - hu.y) < 50) { if (ai.y < hu.y) { ai.y = hu.y - 50; } else { hu.y = ai.y - 50; } }
+    ai.look = pointer || { x: hu.x, y: hu.y }; hu.look = pointer || { x: ai.x, y: ai.y };
+    ai.update(t, dt); hu.update(t, dt);
+  });
+}
+
+/* sketch scene: a picture-book page */
+function skscene(fig, lang) {
+  const v = fig.dataset.variant || 'chess';
+  const W = 720, H = 400;
+  const sk = skCanvas(fig, W, H, tr(lang, '그림책 장면', 'A picture-book scene'));
+  const { g } = sk;
+  const cast = [], floaters = [];
+  let pointer = null;
+  sk.svg.addEventListener('pointermove', (e) => { pointer = sk.point(e); });
+  sk.svg.addEventListener('pointerleave', () => { pointer = null; });
+
+  if (v === 'chess') {
+    // spotlight on the human side
+    svgEl('path', { d: 'M170 0L300 0L330 300L120 300Z', fill: sk.hatch('yellow'), opacity: 0.22 }, g);
+    skInk(g, 'M30 300C200 296 520 304 690 299', { 'stroke-width': 2 });
+    // table + board
+    skInk(g, 'M285 232L435 232M300 232L292 300M420 232L428 300', { 'stroke-width': 2.4 });
+    for (let i = 0; i < 6; i++) svgEl('rect', { x: 306 + i * 18, y: 216, width: 18, height: 12, fill: i % 2 ? SK.ink : 'none', stroke: SK.ink, 'stroke-width': 1.4 }, g);
+    skInk(g, 'M330 214c-4 0-5-4-3-7c-3-2-2-7 3-7s6 5 3 7c2 3 1 7-3 7z', { fill: SK.red, 'stroke-width': 1.5 });
+    skInk(g, 'M392 214c-4 0-5-4-3-7c-3-2-2-7 3-7s6 5 3 7c2 3 1 7-3 7z', { fill: SK.blue, 'stroke-width': 1.5 });
+    const hu = critter(g, { x: 232, y: 264, r: 34, color: SK.red, leaf: true, label: tr(lang, '사람', 'human') });
+    const ai = critter(g, { x: 492, y: 264, r: 34, color: SK.blue, antenna: true, label: tr(lang, '엔진', 'engine') });
+    ai.setMood('flat');
+    // thought bubble + sweat
+    const bub = svgEl('g', {}, g);
+    svgEl('circle', { cx: 198, cy: 206, r: 4, fill: 'none', stroke: SK.ink, 'stroke-width': 1.6 }, bub);
+    svgEl('circle', { cx: 186, cy: 188, r: 6.5, fill: 'none', stroke: SK.ink, 'stroke-width': 1.6 }, bub);
+    svgEl('ellipse', { cx: 160, cy: 154, rx: 30, ry: 22, fill: SK.dark, stroke: SK.ink, 'stroke-width': 2 }, bub);
+    skText(bub, 160, 163, '?!', 'sk-hand sk-c sk-big');
+    const sweat = svgEl('path', { d: 'M0 0c-3 5-4 8 0 9s4-4 0-9z', fill: SK.blue, stroke: SK.ink, 'stroke-width': 1.2 }, g);
+    // crowd watching the human
+    const cols = [SK.mint, SK.yellow, SK.lilac, SK.blue, SK.red];
+    const crowd = [70, 120, 170, 220, 270].map((x, i) => critter(g, { x, y: 352, r: 17, color: cols[i] }));
+    skText(g, 40, 392, tr(lang, '관객', 'audience'), 'sk-hand sk-dim');
+    // the one watching the engine is asleep
+    const zz = critter(g, { x: 620, y: 352, r: 17, color: SK.lilac, sleep: true });
+    zz.setMood('flat');
+    cast.push(hu, ai, ...crowd, zz);
+    let nextHeart = 0, nextZ = 0;
+    skLoop(sk, (t, dt) => {
+      hu.look = pointer || { x: 330, y: 205 }; ai.look = { x: 392, y: 214 };
+      crowd.forEach((c) => { c.look = pointer || { x: hu.x, y: hu.y }; });
+      if (t > nextHeart) { nextHeart = t + 0.9 + Math.random() * 0.9; const c = crowd[(Math.random() * crowd.length) | 0]; floaters.push({ el: skHeart(g, 0, 0, 0.8), x: c.x + (Math.random() - 0.5) * 10, y: c.y - 30, t0: t, life: 2.4 }); if (Math.random() < 0.35) c.hop(150); }
+      if (t > nextZ) { nextZ = t + 1.3; const e = skText(g, 0, 0, 'z', 'sk-hand sk-dim'); floaters.push({ el: e, x: zz.x + 14, y: zz.y - 22, t0: t, life: 2.6, z: true }); }
+      const s = (t * 0.7) % 1;
+      sweat.setAttribute('transform', `translate(${266 + s * 4} ${218 + s * 24}) scale(${1 - s * 0.3})`); sweat.setAttribute('opacity', 1 - s);
+      bub.setAttribute('transform', `translate(0 ${f1(Math.sin(t * 1.6) * 2)})`);
+      cast.forEach((c) => c.update(t, dt));
+      for (let i = floaters.length - 1; i >= 0; i--) {
+        const f = floaters[i], k = (t - f.t0) / f.life;
+        if (k >= 1) { f.el.remove(); floaters.splice(i, 1); continue; }
+        const x = f.x + Math.sin(k * 6 + i) * (f.z ? 8 : 5), y = f.y - k * (f.z ? 46 : 70);
+        f.el.setAttribute('transform', f.z ? `translate(${f1(x)} ${f1(y)}) scale(${(0.8 + k * 0.7).toFixed(2)})` : `translate(${f1(x)} ${f1(y)}) scale(${(0.6 + Math.sin(Math.min(1, k * 4) * Math.PI / 2) * 0.3).toFixed(2)})`);
+        f.el.setAttribute('opacity', (k < 0.15 ? k / 0.15 : 1 - Math.max(0, (k - 0.6) / 0.4)).toFixed(2));
+      }
+    });
+  }
+}
+
+export const illustrations = { field, dots, unbundle, diagram, codex, tokens, line, topology, leverage, deploy, skplot, skscene };

@@ -826,3 +826,22 @@ body::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top
 
 /* footer */
 .site-footer { border-top-color: var(--hair); }
+
+/* ================================================================== */
+/* sketch figures — picture-book ink, LaTeX-paper type                 */
+/* ================================================================== */
+.illus .stage.sk { padding: 0; }
+.sk-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: default; user-select: none; -webkit-user-select: none; }
+.sk-math { font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", "Times New Roman", serif; font-size: 19px; fill: var(--fg); }
+.sk-math .i { font-family: KaTeX_Math, "Latin Modern Math", "CMU Serif", "Times New Roman", serif; font-style: italic; }
+.sk-num { font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", "Times New Roman", serif; font-size: 14px; fill: #8a9099; }
+.sk-hand { font-family: Gaegu, "Comic Sans MS", cursive; font-size: 22px; font-weight: 700; fill: var(--fg); }
+.sk-c { text-anchor: middle; }
+.sk-dim { fill: #8a9099; font-weight: 400; }
+.sk-big { font-size: 24px; }
+.sk-blue { fill: #8aa3ff; } .sk-red { fill: #ff8a7f; } .sk-yellow { fill: #ffd66b; }
+
+/* captions numbered like a paper */
+.prose { counter-reset: fig; }
+.prose figure.illus > figcaption::before { counter-increment: fig; content: "Figure " counter(fig) ".\00a0\00a0"; font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif; font-weight: 700; color: var(--fg); letter-spacing: 0; }
+:lang(ko) .prose figure.illus > figcaption::before { content: "그림 " counter(fig) ".\00a0\00a0"; font-family: inherit; }
