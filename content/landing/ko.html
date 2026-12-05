@@ -23,18 +23,17 @@
   </header>
   <div class="lx-tabs" data-tabs>
     <div class="lx-tablist" role="tablist">
-      <button role="tab" aria-selected="true">Tokenizer</button>
+      <button role="tab" aria-selected="true">Attention</button>
       <button role="tab" aria-selected="false">Bézier curve</button>
       <button role="tab" aria-selected="false">Topology</button>
       <button role="tab" aria-selected="false">Deploy</button>
     </div>
     <div class="lx-panes lx-card">
       <div class="lx-pane on" role="tabpanel">
-        <div class="lx-pane-copy"><h3>토큰 분해</h3><p>문장을 쓰면 토큰으로 나뉩니다. 토큰 위에 올리면 그 토큰이 주의를 기울이는 곳이 밝아집니다.</p>
+        <div class="lx-pane-copy"><h3>어텐션</h3><p>단어를 고르면 그 단어가 어디를 보는지 보여 줍니다. 가중치는 소프트맥스라서 합이 늘 100%이고, 헤드마다 보는 것이 다릅니다.</p>
 <pre class="lx-snip"><span class="t">&lt;figure</span> <span class="a">class</span>=<span class="s">"illus"</span>
-  <span class="a">data-illus</span>=<span class="s">"pen"</span>
-  <span class="a">data-variant</span>=<span class="s">"tokens"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
-        <figure class="illus" data-illus="pen" data-variant="tokens"></figure>
+  <span class="a">data-illus</span>=<span class="s">"attention"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
+        <figure class="illus" data-illus="attention"></figure>
       </div>
       <div class="lx-pane" role="tabpanel">
         <div class="lx-pane-copy"><h3>베지어 곡선</h3><p>제어점 네 개를 끌어보세요. 곡선과 그 곡선을 그리는 코드가 함께 바뀝니다.</p>

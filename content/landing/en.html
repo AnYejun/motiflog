@@ -23,18 +23,17 @@
   </header>
   <div class="lx-tabs" data-tabs>
     <div class="lx-tablist" role="tablist">
-      <button role="tab" aria-selected="true">Tokenizer</button>
+      <button role="tab" aria-selected="true">Attention</button>
       <button role="tab" aria-selected="false">Bézier curve</button>
       <button role="tab" aria-selected="false">Topology</button>
       <button role="tab" aria-selected="false">Deploy</button>
     </div>
     <div class="lx-panes lx-card">
       <div class="lx-pane on" role="tabpanel">
-        <div class="lx-pane-copy"><h3>Tokenizer</h3><p>Type a sentence and it parts into tokens. Hover one to see what it attends to.</p>
+        <div class="lx-pane-copy"><h3>Attention</h3><p>Pick a word to see where it looks. The weights are a softmax, so they always add to 100%. Each head looks for something different.</p>
 <pre class="lx-snip"><span class="t">&lt;figure</span> <span class="a">class</span>=<span class="s">"illus"</span>
-  <span class="a">data-illus</span>=<span class="s">"pen"</span>
-  <span class="a">data-variant</span>=<span class="s">"tokens"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
-        <figure class="illus" data-illus="pen" data-variant="tokens"></figure>
+  <span class="a">data-illus</span>=<span class="s">"attention"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
+        <figure class="illus" data-illus="attention"></figure>
       </div>
       <div class="lx-pane" role="tabpanel">
         <div class="lx-pane-copy"><h3>Bézier curve</h3><p>Drag the four control points. The curve and the code that draws it update together.</p>

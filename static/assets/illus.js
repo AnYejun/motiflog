@@ -1312,12 +1312,1122 @@ function penTalk(pen, lang) {
   pen.after(penText(g, 666, 204, tr(lang, '공개', 'live'), 'pn-note pn-c'));
 }
 
+/* pen: the three things AI cannot be — responsibility, a body, personhood; the AI apart, below a dotted line */
+function penThree(pen, lang) {
+  const { g } = pen;
+  const B = 124, LY = B + 62, NY = B + 86, SY = B + 122;   // ground line of the glyphs, label rows, the dividing line
+  const ko = lang === 'ko';
+  const T = (k, e) => tr(lang, k, e);
+  // English hand type is set a little larger than the shared defaults so it reads at phone width
+  const SZ = ko ? { 'pn-label': 21, 'pn-note': 18.5 } : { 'pn-label': 17, 'pn-note': 15 };
+  const txt = (parent, x, y, str, cls) => penText(parent, x, y, str, cls, ko ? {} : { style: `font-size:${SZ[cls.split(' ')[0]]}px` });
+  const est = (s, px) => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x1100 ? 0.95 : ch === ' ' ? 0.3 : 0.6) * px, 0);
+  const faded = (op, parent = g) => svgEl('g', { opacity: op }, parent);
+  const dot = (x, y, r, c, parent = g) => pen.after(svgEl('circle', { cx: f1(x), cy: f1(y), r, fill: c }, parent));
+  const ring = (x, y, r, o) => pen.stroke(`M${x} ${y - r}a${r} ${r} 0 1 1 -0.1 0`, o);
+  const label = (x, k, e, nk, ne) => {
+    pen.after(txt(g, x, LY, T(k, e), 'pn-label pn-c'));
+    pen.after(txt(g, x, NY, T(nk, ne), 'pn-note pn-c'));
+  };
+
+  /* I — responsibility: a line to sign on, a signature in blue ink, the pen that wrote it */
+  pen.stroke(`M50 ${B}L192 ${B}`, { w: 1.6, thin: 0.5 });
+  pen.stroke(`M56 ${B - 16}L66 ${B - 6}`, { w: 1.4, thin: 0.6, speed: 400 });
+  pen.stroke(`M66 ${B - 16}L56 ${B - 6}`, { w: 1.4, thin: 0.6, speed: 400 });
+  const sig = [[70, B - 12], [76, B - 30], [84, B - 42], [90, B - 34], [84, B - 16], [76, B - 8], [80, B - 14], [92, B - 20], [100, B - 14], [102, B - 8], [108, B - 18], [112, B - 10], [118, B - 20], [122, B - 9], [130, B - 16], [136, B - 34], [138, B - 10], [146, B - 14], [154, B - 19], [162, B - 15]];
+  pen.stroke(penSmooth(sig), { w: 2.4, thin: 0.3, color: PEN.blue, speed: 260 });
+  // fountain pen: tip on the last letter, leaning 35 degrees to the right
+  const th = 0.61, c = Math.cos(th), s = Math.sin(th), k = 0.85, tx = 162, ty = B - 15;
+  const Pn = (x, y) => [tx + k * (x * c - y * s), ty + k * (x * s + y * c)];
+  const P = (x, y) => Pn(x, y).map(f1).join(' ');
+  const hb = faded(0.5);
+  pen.after(svgEl('path', { d: `M${P(-11, -42)}L${P(-11, -88)}L${P(11, -88)}L${P(11, -42)}Z`, fill: pen.hatch('ink') }, hb));
+  pen.stroke(`M${P(0, 0)}C${P(-4, -10)} ${P(-10, -20)} ${P(-10, -32)}L${P(10, -32)}C${P(10, -20)} ${P(4, -10)} ${P(0, 0)}Z`, { w: 1.8, thin: 0.5 });
+  pen.stroke(`M${P(0, -4)}L${P(0, -19)}`, { w: 1.1, thin: 0.7, speed: 500 });
+  pen.stroke(`M${P(-10, -32)}L${P(-11, -42)}L${P(11, -42)}L${P(10, -32)}`, { w: 1.6, thin: 0.5 });
+  pen.stroke(`M${P(-11, -42)}L${P(-11, -88)}Q${P(-11, -93)} ${P(-6, -93)}L${P(6, -93)}Q${P(11, -93)} ${P(11, -88)}L${P(11, -42)}`, { w: 1.8, thin: 0.5 });
+  const hole = Pn(0, -23);
+  dot(hole[0], hole[1], 1.8, PEN.ink);
+  label(132, '책임', 'Responsibility', '대가를 치를 수 있는 존재', 'something that can pay');
+
+  /* II — a body: one person, standing on one spot */
+  const X2 = 360, r2 = 20, ex = 46, ey = 7, ecy = B + 11;
+  const E = (t) => [X2 + ex * Math.cos(t), ecy + ey * Math.sin(t)];
+  penBust(pen, X2, B - r2 * 3, r2);
+  // the one spot it stands on: a hatched shadow, just under the shoulders
+  const rim = []; for (let i = 0; i <= 48; i++) rim.push(E(Math.PI / 2 + (i / 48) * Math.PI * 2));
+  const hs = faded(0.4);
+  pen.after(svgEl('path', { d: 'M' + rim.map((p) => f1(p[0]) + ' ' + f1(p[1])).join('L') + 'Z', fill: pen.hatch('ink') }, hs));
+  pen.stroke(penSmooth(rim), { w: 1.6, thin: 0.5 });
+  label(X2, '몸', 'A body', '단 한 곳, 단 한 번', 'exactly one place, once');
+
+  /* III — personhood: a path through days; yesterday's promise carried to today */
+  const days = [[506, B - 4], [540, B - 12], [574, B - 8], [608, B - 18], [642, B - 14], [676, B - 22]];
+  pen.stroke(penSmooth(days), { w: 2.2 });
+  days.slice(1, -1).forEach(([x, y]) => dot(x, y, 2.6, PEN.ink));
+  const [a, z] = [days[0], days[days.length - 1]];
+  ring(a[0], a[1], 6, { w: 1.6, thin: 0.5, color: PEN.blue });
+  dot(a[0], a[1], 2.4, PEN.blue);
+  penArrow(pen, a[0], a[1] - 10, (a[0] + z[0]) / 2, B - 118, z[0], z[1] - 10, { color: PEN.blue, w: 1.4 });
+  ring(z[0], z[1], 6, { w: 1.6, thin: 0.5, color: PEN.blue });
+  dot(z[0], z[1], 2.4, PEN.blue);
+  pen.after(txt(g, a[0], B + 22, T('약속', 'promise'), 'pn-note pn-c'));
+  pen.after(txt(g, z[0], B + 22, T('지킴', 'kept'), 'pn-note pn-c'));
+  label(590, '인격', 'Personhood', '이어진 시간', 'continuous time');
+
+  /* below the line: the AI, which can imitate the surface of all three */
+  const sep = faded(0.42);
+  pen.after(svgEl('path', { d: `M60 ${SY}L660 ${SY}`, fill: 'none', stroke: PEN.ink, 'stroke-width': 1, 'stroke-dasharray': '1.5 7', 'stroke-linecap': 'round' }, sep));
+  const l1 = T('셋의 겉모습은 흉내 낼 수 있어도', 'can imitate the surface of all three');
+  const l2 = T('흉내는 소유가 아니다', 'but imitation is not possession');
+  const tw = Math.max(est(l1, SZ['pn-note']), est(l2, SZ['pn-label']));
+  // chip (pins included) spans Cx-31 … Cx+31, text starts at Cx+48: centre the whole row on 360
+  const Cy = SY + 52, Cx = Math.round(360 - (79 + tw) / 2 + 31), h = 22, rr = 8;
+  const row = svgEl('g', {}, g);
+  pen.stroke(`M${Cx - h + rr} ${Cy - h}h${2 * (h - rr)}a${rr} ${rr} 0 0 1 ${rr} ${rr}v${2 * (h - rr)}a${rr} ${rr} 0 0 1 -${rr} ${rr}h-${2 * (h - rr)}a${rr} ${rr} 0 0 1 -${rr} -${rr}v-${2 * (h - rr)}a${rr} ${rr} 0 0 1 ${rr} -${rr}z`, { w: 2, color: PEN.dim, parent: row });
+  // pins: twelve short nib marks in one outline (a multi-piece pen.stroke would join them)
+  let pins = '';
+  for (const d of [-11, 0, 11]) {
+    for (const [p, q] of [[[Cx + d, Cy - h - 2], [Cx + d, Cy - h - 9]], [[Cx + d, Cy + h + 2], [Cx + d, Cy + h + 9]], [[Cx - h - 2, Cy + d], [Cx - h - 9, Cy + d]], [[Cx + h + 2, Cy + d], [Cx + h + 9, Cy + d]]]) pins += nib([p, q], 1.4);
+  }
+  pen.after(svgEl('path', { d: pins, fill: PEN.dim }, row));
+  pen.after(penMath(faded(0.5, row), Cx, Cy + 5.5, 'AI', { 'text-anchor': 'middle', class: 'pn-math pn-sm' }));
+  pen.after(txt(row, Cx + 48, Cy - 6, l1, 'pn-note'));
+  pen.after(txt(row, Cx + 48, Cy + 18, l2, 'pn-label'));
+  // the width above is an estimate; once the real fonts are in, centre the row on what was actually set
+  const centre = () => {
+    let b; try { b = row.getBBox(); } catch (e) { return; }
+    if (b && b.width > 0) row.setAttribute('transform', `translate(${f1(360 - (b.x + b.width / 2))} 0)`);
+  };
+  centre();
+  document.fonts?.ready?.then(centre);
+  document.fonts?.addEventListener?.('loadingdone', centre);
+  onVisible(pen.st, (v) => { if (v) centre(); });
+}
+
+/* pen: what used to take an organisation, one person now does with AI */
+function penCompany(pen, lang) {
+  const { g, st, svg } = pen;
+  svg.classList.add('pc-company-svg');   // labels 17 / notes 15 in English (Korean keeps its larger sizes)
+  const T = (ko, en) => tr(lang, ko, en);
+  const LX = 135, RX = 590, CX = 360, MID = 200, OY = [92, 164, 236, 308];
+  const gL = svgEl('g', { class: 'pc-company-g' }, g);   // before: the organisation
+  const gC = svgEl('g', {}, g);                          // the work itself
+  const gR = svgEl('g', { class: 'pc-company-g' }, g);   // now: one person + AI
+  // a local timeline, so siblings can be drawn together instead of one by one
+  let t = 0;
+  const S = (d, o = {}, step) => { const s = pen.stroke(d, { ...o, at: t }); t += step ?? s.dur * 0.45; return s; };
+  const A = (el, dt = 0) => pen.after(el, t + dt);
+  const bust = (P, x, y, r, w, step) => {
+    S(`M${x} ${y - r}a${r} ${r} 0 1 1 -0.1 0`, { w, parent: P, speed: 1100 }, 0.06);
+    S(`M${x - r * 1.9} ${y + r * 3}C${x - r * 1.8} ${y + r * 1.4} ${x - r * 0.9} ${y + r * 1.25} ${x} ${y + r * 1.25}S${x + r * 1.8} ${y + r * 1.4} ${x + r * 1.9} ${y + r * 3}`, { w, parent: P, speed: 1100 }, step);
+  };
+  const thin = { w: 1.2, thin: 0.6, dur: 0.16 };
+
+  // ── before: an organisation, three tiers ──
+  A(penText(gL, LX, 26, T('예전', 'before'), 'pn-note pn-sm pn-c'));
+  A(penText(gL, LX, 52, T('조직', 'an organisation'), 'pn-label pn-c'));
+  bust(gL, LX, 114, 13, 2.2);
+  S(`M${LX} 158V184`, { ...thin, parent: gL }, 0.06);
+  S('M75 184V172H195V184', { ...thin, parent: gL, dur: 0.3 });
+  for (const x of [75, 135, 195]) bust(gL, x, 202, 11, 2, 0.1);
+  for (const x of [75, 135, 195]) {
+    S(`M${x} 240V254`, { ...thin, parent: gL }, 0.04);
+    S(`M${x - 15} 266V254H${x + 15}V266`, { ...thin, parent: gL }, 0.06);
+  }
+  for (const x of [60, 90, 120, 150, 180, 210]) bust(gL, x, 280, 7, 1.7, 0.06);
+  t += 0.15;
+  S('M238 98C245 98 247 101 247 108V188C247 196 250 200 256 200C250 200 247 204 247 212V292C247 299 245 302 238 302', { w: 1.8, parent: gL, speed: 900 });
+  const fanL = OY.map((y) => `M256 ${MID}C296 ${MID} 292 ${y} 332 ${y}`);
+  fanL.forEach((d) => S(d, { w: 1.4, thin: 0.55, parent: gL, speed: 520 }, 0.08));
+  t += 0.25;
+
+  // ── the work: software, writing, teaching, selling ──
+  const glyphs = [
+    ['M343 76H377A5 5 0 0 1 382 81V103A5 5 0 0 1 377 108H343A5 5 0 0 1 338 103V81A5 5 0 0 1 343 76Z', 'M338 84H382', 'M354 89L348 95.5L354 102', 'M366 89L372 95.5L366 102'],
+    ['M346 148H365L374 157V180H346Z', 'M365 148V157H374', 'M351 162H362', 'M351 168H369', 'M351 174H369'],
+    ['M346 222H374A6 6 0 0 1 380 228V240A6 6 0 0 1 374 246H356L349 253V246H346A6 6 0 0 1 340 240V228A6 6 0 0 1 346 222Z', 'M348 231H372', 'M348 238H364'],
+    ['M340 298H380L377 326H343Z', 'M352 298V294A8 8 0 0 1 368 294V298'],
+  ];
+  const names = [T('소프트웨어', 'software'), T('글', 'writing'), T('가르침', 'teaching'), T('판매', 'selling')];
+  glyphs.forEach((ds, i) => {
+    const t0 = t;
+    ds.forEach((d, j) => S(d, { w: j ? 1.4 : 1.9, thin: j ? 0.55 : 0.35, parent: gC, speed: 900 }, 0.07));
+    pen.after(penText(gC, CX, OY[i] + 38, names[i], 'pn-label pn-c'), t0 + 0.2);
+    t = t0 + 0.32;
+  });
+  t += 0.2;
+
+  // ── the turn: before → now ──
+  const arc = S('M220 36Q360 -4 500 36', { w: 1.5, thin: 0.5, speed: 620 }, 0);
+  const ang = Math.atan2(36 + 4, 500 - 360), hd = (da) => `${f1(500 - 9 * Math.cos(ang + da))} ${f1(36 - 9 * Math.sin(ang + da))}`;
+  t += arc.dur * 0.9;
+  S(`M${hd(0.5)}L500 36L${hd(-0.5)}`, { w: 1.5, thin: 0.5, dur: 0.2 });
+
+  // ── now: one person + AI ──
+  A(penText(gR, RX, 26, T('이제', 'now'), 'pn-note pn-sm pn-c'));
+  A(penText(gR, RX, 52, T('한 사람 + AI', 'one person + AI'), 'pn-label pn-c'));
+  bust(gR, 544, 180, 20, 2.4);
+  A(penMath(gR, 597, 206, '+', { 'text-anchor': 'middle' }));
+  S('M630 176H658A10 10 0 0 1 668 186V214A10 10 0 0 1 658 224H630A10 10 0 0 1 620 214V186A10 10 0 0 1 630 176Z', { w: 2.2, parent: gR, speed: 900 }, 0.3);
+  for (const d of [-12, 0, 12]) {
+    for (const p of [`M${644 + d} 176V167`, `M${644 + d} 224V233`, `M620 ${200 + d}H611`, `M668 ${200 + d}H677`]) S(p, { w: 1.3, thin: 0.6, dur: 0.14, parent: gR }, 0);
+  }
+  t += 0.12;
+  A(penMath(gR, 644, 205, 'AI', { 'text-anchor': 'middle', class: 'pn-math pn-sm' }));
+  t += 0.2;
+  A(svgEl('circle', { cx: 492, cy: MID, r: 2.6, fill: PEN.ink }, gR));
+  const fanR = OY.map((y) => `M492 ${MID}C452 ${MID} 428 ${y} 388 ${y}`);
+  fanR.forEach((d) => S(d, { w: 1.4, thin: 0.55, parent: gR, speed: 520 }, 0.08));
+
+  // ── the work flowing, on whichever side is doing it ──
+  const flow = (ds) => {
+    const fg = svgEl('g', { class: 'pc-company-g' }, g);
+    fg.style.opacity = 0;
+    return { fg, ps: ds.map((d) => svgEl('path', { d, fill: 'none', stroke: PEN.teal, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 12' }, fg)) };
+  };
+  const fl = { before: flow(fanL), now: flow(fanR) };
+
+  // ── Before / Now ──
+  const ctl = document.createElement('div');
+  ctl.className = 'pc-company-ctl';
+  ctl.setAttribute('role', 'group');
+  ctl.setAttribute('aria-label', 'Before / Now');
+  st.appendChild(ctl);
+  const btn = {};
+  let state = null, touched = false, drawn = false;
+  for (const k of ['before', 'now']) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = k === 'before' ? 'Before' : 'Now';
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { touched = true; set(k); });
+    ctl.appendChild(b); btn[k] = b;
+  }
+  function set(k) {
+    state = k;
+    gL.style.opacity = k === 'now' ? 0.3 : 1;
+    gR.style.opacity = k === 'before' ? 0.3 : 1;
+    // the dots only flow once the ink they ride on has been written
+    fl.before.fg.style.opacity = drawn && k === 'before' ? 1 : 0;
+    fl.now.fg.style.opacity = drawn && k === 'now' ? 1 : 0;
+    for (const n in btn) btn[n].setAttribute('aria-pressed', String(n === k));
+    kick();
+  }
+  pen.onDone = () => { setTimeout(() => { drawn = true; set(touched ? state : 'now'); }, reduced ? 0 : 450); };
+
+  // quiet motion: dots drift from the maker to the work; only while on screen
+  let vis = false, raf = 0, last = 0, off = 0;
+  const tick = (now) => {
+    raf = 0;
+    if (!vis || reduced || !drawn) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+    off -= dt * 20;
+    for (const side of [fl.before, fl.now]) for (const p of side.ps) p.setAttribute('stroke-dashoffset', f1(off));
+    raf = requestAnimationFrame(tick);
+  };
+  function kick() { if (!raf && vis && !reduced && drawn) { last = 0; raf = requestAnimationFrame(tick); } }
+  onVisible(st, (v) => { vis = v; if (v) kick(); });
+}
+
+function penPositions(pen, lang) {
+  const { g } = pen;
+  const BASE = 174, LY = 236, NY = 260;           // shared ground line, label rows
+  const label = (x, ko, en) => pen.after(penText(g, x, LY, tr(lang, ko, en), 'pn-label pn-c'));
+  const note = (x, ko, en) => pen.after(penText(g, x, NY, tr(lang, ko, en), 'pn-note pn-c'));
+  // hatching keeps its own opacity: pen.after drives style.opacity, so fade a wrapper group instead
+  const hatched = (d, op) => { const w = svgEl('g', {}, g); svgEl('path', { d, fill: pen.hatch('ink'), opacity: op }, w); return pen.after(w); };
+
+  /* 1 — the one who signs: a page, a signature in blue, the pen that wrote it */
+  const L0 = 80, R0 = 152, T0 = 78, F = 16;
+  // the page's right edge breaks (y 129..149) where the pen lies across it
+  pen.stroke(`M${R0} 149V${BASE}H${L0}V${T0}H${R0 - F}L${R0} ${T0 + F}V129`, { w: 2.2 });
+  pen.stroke(`M${R0 - F} ${T0}V${T0 + F}H${R0}`, { w: 1.4 });
+  for (const [y, x2] of [[104, 140], [116, 140], [128, 122]]) pen.stroke(`M92 ${y}H${x2}`, { w: 1.2, color: PEN.dim, speed: 900 });
+  pen.stroke('M92 160H140', { w: 1, color: PEN.dim, speed: 900 });
+  pen.stroke('M94 156C98 144 104 142 103 152C102 160 108 156 112 150C116 144 118 154 122 154C126 154 128 146 132 150C134 152 136 154 141 151', { w: 2.4, color: PEN.orange, speed: 260 });
+  // the fountain pen, nib on the last letter, lying at 45 degrees
+  const tip = [141, 151], ax = [Math.SQRT1_2, -Math.SQRT1_2], nx = [Math.SQRT1_2, Math.SQRT1_2];
+  const P = (u, v) => `${f1(tip[0] + u * ax[0] + v * nx[0])} ${f1(tip[1] + u * ax[1] + v * nx[1])}`;
+  pen.stroke(`M${P(0, 0)}L${P(14, 4)}L${P(24, 5.5)}L${P(74, 5.5)}Q${P(80, 5.5)} ${P(80, 0)}Q${P(80, -5.5)} ${P(74, -5.5)}L${P(24, -5.5)}L${P(14, -4)}Z`, { w: 1.8 });
+  pen.stroke(`M${P(4, 0)}L${P(11, 0)}M${P(24, -5.5)}L${P(24, 5.5)}M${P(30, -5.5)}L${P(30, 5.5)}`, { w: 1.2, speed: 900 });
+  label(120, '서명하는 자리', 'The one who signs');
+  note(120, '결과를 책임진다', 'answering for the outcome');
+
+  /* 2 — the one who is there: a body standing on the ground, under a pin */
+  const X2 = 360, r2 = 18;
+  pen.stroke(`M290 ${BASE}H430`, { w: 2.2 });
+  hatched(`M298 ${BASE + 3}H422L412 ${BASE + 17}H308Z`, 0.5);
+  penBust(pen, X2, BASE - r2 * 3, r2);            // shoulders end on the ground line
+  pen.stroke(`M${X2} 92C${X2 - 10} 80 ${X2 - 11} 74 ${X2 - 11} 66A11 11 0 1 1 ${X2 + 11} 66C${X2 + 11} 74 ${X2 + 10} 80 ${X2} 92`, { w: 2, color: PEN.orange });
+  pen.after(svgEl('circle', { cx: X2, cy: 66, r: 3.4, fill: PEN.orange }, g));
+  label(X2, '그곳에 있는 자리', 'The one who is there');
+  note(X2, '몸으로 현장에 선다', 'present, in the body');
+
+  /* 3 — the one people come to: many lines pointing in */
+  const C = [600, 144], r3 = 16, aim = [600, 136], RING = 36;   // every arrow aims at the figure and stops on one ring
+  penBust(pen, C[0], BASE - r3 * 3, r3);
+  const flows = [];
+  const people = [180, 210, 240, 270, 300, 330, 360].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return [C[0] + 100 * Math.cos(a), C[1] + 96 * Math.sin(a)];
+  });
+  people.forEach((p) => penBust(pen, f1(p[0]), f1(p[1] - 6), 6, { w: 1.6 }));
+  people.forEach((p) => {
+    const dx = aim[0] - p[0], dy = aim[1] - p[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+    const s = [f1(p[0] + ux * 24), f1(p[1] + uy * 24)], q = [f1(aim[0] - ux * RING), f1(aim[1] - uy * RING)];
+    const d = `M${s[0]} ${s[1]}L${q[0]} ${q[1]}`;
+    pen.stroke(d, { w: 1.3, color: PEN.dim, speed: 500 });
+    const a = Math.atan2(uy, ux), h = (da) => `${f1(q[0] - 8 * Math.cos(a + da))} ${f1(q[1] - 8 * Math.sin(a + da))}`;
+    pen.stroke(`M${h(0.5)}L${q[0]} ${q[1]}L${h(-0.5)}`, { w: 1.6, color: PEN.orange, speed: 500 });
+    flows.push(d);
+  });
+  label(C[0], '찾아오는 자리', 'The one people come to');
+  note(C[0], '사람들이 스스로 모여든다', 'others gather on their own');
+
+  // after the ink settles: blue dots drift inward along the lines, only while on screen
+  if (reduced) return;
+  const dots = flows.map((d) => {
+    const el = svgEl('path', { d, fill: 'none', stroke: PEN.orange, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-dasharray': '0.01 12' }, g);
+    el.style.opacity = 0; el.style.transition = 'opacity .8s';
+    return el;
+  });
+  let off = 0, running = false, ready = false, prev = 0;
+  const loop = () => {
+    if (running || !ready || !pen.visible) return;
+    running = true; prev = performance.now();
+    const frame = (now) => {
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      off = (off - dt * 9) % 12;
+      for (const el of dots) el.setAttribute('stroke-dashoffset', f1(off));
+      if (pen.visible) requestAnimationFrame(frame); else running = false;
+    };
+    requestAnimationFrame(frame);
+  };
+  pen.onDone = () => { ready = true; dots.forEach((el) => { el.style.opacity = 0.85; }); loop(); };
+  onVisible(pen.st, (v) => { if (v) requestAnimationFrame(loop); });
+}
+
+/* pen: the shape of a network — 1:1, 1:N, N:1, N:1 + AI. dots are people, the chip is AI,
+   beads flowing along the lines show which way attention and work travel */
+function penNetwork(pen, lang) {
+  const { g, st, svg, defs } = pen;
+  st.classList.add('pn-net');
+  svg.setAttribute('aria-label', tr(lang, '관계의 위상 구조', 'Topology of relationships'));
+  const CX = 360, CY = 176, RX = 256, RY = 134, NP = 15, HUB_R = 22;
+  const mono = PEN.yellow === PEN.ink;
+  const now = () => performance.now() / 1000;
+  const ease = (k) => 1 - Math.pow(1 - clamp(k, 0, 1), 2.2);
+  const ringAt = (k, n) => { const a = (k / n) * Math.PI * 2 - Math.PI / 2; return [CX + Math.cos(a) * RX, CY + Math.sin(a) * RY]; };
+
+  // spotlight wash behind "me" (off in monochrome, like the chess figure)
+  const grd = svgEl('radialGradient', { id: pen.id + 'nglow' }, defs);
+  svgEl('stop', { offset: 0, 'stop-color': PEN.yellow, 'stop-opacity': mono ? 0 : 0.2 }, grd);
+  svgEl('stop', { offset: 1, 'stop-color': PEN.yellow, 'stop-opacity': 0 }, grd);
+  const glow = svgEl('circle', { r: 80, cx: CX, cy: CY, fill: `url(#${pen.id}nglow)`, opacity: 0 }, g);
+  const gE = svgEl('g', {}, g), gN = svgEl('g', {}, g);
+
+  // ---- nodes: people are small pen rings, "me" is the blue one ----
+  const spring = (v) => new Spring(v, 120, 20);   // ζ ≈ 0.9: a glide, not a bounce
+  const person = (key, color, r) => ({ key, color, x: spring(CX), y: spring(CY), r: spring(r), tx: CX, ty: CY, tr: r, rel: 0, born: Infinity, el: svgEl('path', { fill: color }, gN) });
+  const hub = person('me', PEN.yellow, 8);
+  const people = Array.from({ length: NP }, (_, k) => person('p' + k, PEN.ink, 6));
+  const humans = [hub, ...people];
+  const circ = (x, y, r, p) => {
+    const m = Math.max(2, Math.round(30 * p)), a0 = -Math.PI / 2 - 0.25, span = (Math.PI * 2 + 0.6) * p, out = [];
+    for (let i = 0; i <= m; i++) { const a = a0 + (span * i) / m; out.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); }
+    return out;
+  };
+  // the label's outline stroke follows `color`, which .pn-blue does not set in every accent
+  const labOut = penText(gN, 0, 0, tr(lang, '나', 'me'), 'pn-label pn-c pn-blue', { opacity: 0, style: `color:${PEN.yellow}` });
+  const labIn = penText(gN, 0, 0, tr(lang, '나', 'me'), 'pn-label pn-c pn-blue', { opacity: 0, style: `color:${PEN.yellow}` });
+
+  // ---- the AI chip (same glyph as the chess engine, smaller) ----
+  const ai = { key: 'ai', x: spring(CX), y: spring(CY), tx: CX, ty: CY, rel: 0, show: false, shownAt: Infinity, hiddenAt: -Infinity };
+  const aiG = svgEl('g', { opacity: 0 }, gN);
+  const aiBody = svgEl('path', { fill: PEN.ink }, aiG);
+  let pins = '';
+  for (const u of [-9, 0, 9]) {
+    for (const [x1, y1, x2, y2] of [[u, -25, u, -18], [u, 18, u, 25], [-25, u, -18, u], [18, u, 25, u]]) {
+      const seg = []; for (let i = 0; i <= 4; i++) seg.push([lerp(x1, x2, i / 4), lerp(y1, y2, i / 4)]);
+      pins += nib(seg, 1.4, 0.6);
+    }
+  }
+  const aiPins = svgEl('path', { fill: PEN.ink, d: pins, opacity: 0 }, aiG);
+  const aiTxt = penMath(aiG, 0, 5, 'AI', { 'text-anchor': 'middle', class: 'pn-math pn-sm', opacity: 0 });
+  const bp = pen.sample('M-12 -18h24a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6h-24a6 6 0 0 1-6-6v-24a6 6 0 0 1 6-6z', 2).pts;
+  const bodyPts = bp.concat(bp.slice(1, 7));   // overlap the join so the square closes cleanly
+  const AI_R = 29;
+
+  // ---- legend: blue beads = attention, ink dashes = work ----
+  const LEG = [['', tr(lang, '관심', 'attention')], ['ai', tr(lang, '결과물', 'work')]];
+  LEG.forEach(([kind, label], i) => {
+    const y = 30 + i * 28;
+    for (let j = 0; j < 3; j++) {
+      const x = 560 + j * 12;
+      pen.stroke(kind ? `M${x} ${y - 5}L${x + 7} ${y - 5}` : `M${x + 2.5} ${y - 5}L${x + 4.5} ${y - 5}`, { w: kind ? 2.2 : 3.4, color: kind ? PEN.ink : PEN.yellow, at: 1.3 + i * 0.2 + j * 0.06, dur: 0.18 });
+    }
+    pen.after(penText(g, 604, y, label, 'pn-note'), 1.4 + i * 0.2);
+  });
+
+  // ---- caption under the graph: the mode, then what it means ----
+  const capG = svgEl('g', { class: 'pn-net-cap' }, g);
+  const title = svgEl('text', { x: CX, y: 366, class: 'pn-label pn-c' }, capG);
+  const note1 = penText(capG, CX, 398, '', 'pn-note pn-c'), note2 = penText(capG, CX, 424, '', 'pn-note pn-c');
+  pen.after(capG, 1.1);
+
+  // ---- the four shapes ----
+  const MODES = {
+    '1:1': {
+      key: '1:1', t: tr(lang, '개별적 노동', 'labour, one at a time'),
+      s: [tr(lang, '한 사람의 시간이 한 사람에게.', 'One person’s time, to one person.'), tr(lang, '시간을 더 쓰는 것 말고는 늘릴 방법이 없다.', 'The only way to grow is to spend more hours.')],
+      layout() {
+        humans.forEach((h, k) => {
+          const pair = k >> 1, side = k & 1, col = pair % 4, row = pair >> 2;
+          h.tx = CX + (col - 1.5) * 150 + (side ? 32 : -32); h.ty = CY + (row ? 68 : -68); h.tr = 6;
+        });
+        hub.tr = 8;
+        const E = []; for (let k = 0; k < humans.length; k += 2) E.push([humans[k], humans[k + 1], 'both']);
+        return { ai: false, edges: E };
+      },
+    },
+    '1:N': {
+      key: '1:N', t: tr(lang, 'AI의 생산 구조', 'how AI produces'),
+      s: [tr(lang, '하나의 시스템이 모두에게 개인화된 결과물을 공급한다.', 'One system supplies a personalised result to everyone.'), tr(lang, '공급은 사실상 무한해진다.', 'Supply becomes nearly unlimited.')],
+      layout() {
+        humans.forEach((h, k) => { [h.tx, h.ty] = ringAt(k, humans.length); h.tr = 6; });
+        hub.tr = 8; ai.tx = CX; ai.ty = CY;
+        return { ai: true, edges: humans.map((h) => [ai, h, 'ai']) };
+      },
+    },
+    'N:1': {
+      key: 'N:1', t: tr(lang, '무대 위의 사람', 'the person on stage'),
+      s: [tr(lang, '다수의 관심과 신뢰가 한 사람에게 모인다.', 'Many people’s attention and trust flow to one person.'), tr(lang, '사람의 시간과 애착은 늘어나지 않는다.', 'Human time and affection do not scale.')],
+      layout() {
+        people.forEach((h, k) => { [h.tx, h.ty] = ringAt(k, NP); h.tr = 6; });
+        hub.tx = CX; hub.ty = CY; hub.tr = HUB_R; ai.tx = CX; ai.ty = CY;
+        return { ai: false, edges: people.map((h) => [h, hub, '']) };
+      },
+    },
+    'N:1+AI': {
+      key: 'N:1 + AI', t: tr(lang, '증폭된 인간', 'the amplified human'),
+      s: [tr(lang, '관계는 사람이 소유하고,', 'The human owns the relationships;'), tr(lang, '생산은 AI가 확장한다.', 'AI extends what they can make.')],
+      layout() {
+        people.forEach((h, k) => { [h.tx, h.ty] = ringAt(k, NP); h.tr = 6; });
+        hub.tx = CX - 50; hub.ty = CY; hub.tr = HUB_R; ai.tx = CX + 52; ai.ty = CY;
+        return { ai: true, edges: [...people.map((h) => [h, hub, '']), [hub, ai, 'ai'], ...people.map((h) => [ai, h, 'ai'])] };
+      },
+    },
+  };
+  const ORDER = Object.keys(MODES);
+
+  // ---- edges: a hairline written from source to target, with beads flowing along it ----
+  const edges = new Map();
+  const STYLE = {
+    both: { c: PEN.ink, op: 0.5, w: 1.5 },
+    ai: { c: PEN.ink, op: 0.26, w: 1.1, dash: 7, dw: 2, dop: 0.85 },
+    '': { c: PEN.yellow, op: mono ? 0.26 : 0.36, w: 1.1, dash: 0.5, dw: 3.4, dop: 1 },
+  };
+  const mkEdge = (a, b, kind, born) => {
+    const S = STYLE[kind], eg = svgEl('g', {}, gE);
+    return { a, b, kind, born, dying: 0, eg, base: svgEl('path', { fill: S.c, opacity: S.op }, eg), dash: svgEl('path', { fill: S.c, opacity: S.dop ?? 1 }, eg) };
+  };
+  const pos = (n) => [n.x.v, n.y.v];
+  const rad = (n) => (n === ai ? AI_R : Math.max(2, n.r.v) + 5);
+
+  let mode = '', revealed = false, auto = !reduced, autoAt = Infinity, capTimer = 0;
+  function caption(m, instant) {
+    const M = MODES[m], els = [title, note1, note2];
+    const fill = () => {
+      title.textContent = '';
+      const mt = svgEl('tspan', { class: 'pn-math' }, title);
+      for (const part of M.key.match(/[A-Za-z]+|[^A-Za-z]+/g)) { const s = svgEl('tspan', { class: /[A-Za-z]/.test(part) ? 'i' : 'u' }, mt); s.textContent = part; }
+      svgEl('tspan', {}, title).textContent = ' — ' + M.t;
+      note1.textContent = M.s[0]; note2.textContent = M.s[1];
+      els.forEach((e) => (e.style.opacity = 1));
+    };
+    clearTimeout(capTimer);
+    if (instant || reduced) fill();
+    else { els.forEach((e) => (e.style.opacity = 0)); capTimer = setTimeout(fill, 280); }
+  }
+  function setMode(m, first) {
+    if (m === mode) return;
+    mode = m;
+    const T = now();
+    const L = MODES[m].layout();
+    humans.forEach((h, i) => (h.rel = first || reduced ? 0 : T + i * 0.018));
+    ai.rel = 0;
+    if (first) for (const n of [...humans, ai]) { n.x.v = n.x.t = n.tx; n.y.v = n.y.t = n.ty; if (n.r) n.r.v = n.r.t = n.tr; }
+    if (L.ai && !ai.show) {
+      ai.show = true; ai.shownAt = !revealed ? Infinity : reduced ? -Infinity : T + 0.25;
+      ai.x.v = ai.x.t = ai.tx; ai.y.v = ai.y.t = ai.ty; ai.x.vel = ai.y.vel = 0;
+    } else if (!L.ai && ai.show) { ai.show = false; ai.hiddenAt = reduced ? -Infinity : T; }
+    // keep the lines both shapes share; let the rest fade, and write the new ones
+    const want = new Map(L.edges.map(([a, b, k]) => [`${a.key}>${b.key}${k}`, [a, b, k]]));
+    for (const [key, e] of edges) {
+      if (want.has(key)) { e.dying = 0; continue; }
+      if (reduced) { e.eg.remove(); edges.delete(key); } else if (!e.dying) e.dying = T;
+    }
+    let i = 0;
+    for (const [key, [a, b, k]] of want) {
+      if (edges.has(key)) continue;
+      edges.set(key, mkEdge(a, b, k, !revealed ? Infinity : reduced ? -Infinity : T + 0.22 + i++ * 0.022));
+    }
+    caption(m, first);
+    ctl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  }
+  function reveal() {
+    revealed = true;
+    const T = now(), R = reduced ? -Infinity : 0;
+    humans.forEach((h, i) => (h.born = reduced ? R : T + 0.1 + i * 0.06));
+    let i = 0;
+    for (const e of edges.values()) e.born = reduced ? R : T + 0.62 + i++ * (mode === '1:1' ? 0.12 : 0.05);
+    if (ai.show) ai.shownAt = reduced ? R : T + 0.3;
+    autoAt = T + 5.2;
+  }
+
+  function step(dt, T) {
+    for (const n of [...humans, ai]) {
+      if (T >= n.rel) { n.x.t = n.tx; n.y.t = n.ty; if (n.r) n.r.t = n.tr; }
+      n.x.step(dt); n.y.step(dt); n.r?.step(dt);
+    }
+  }
+  function render(T) {
+    // people
+    for (const h of humans) {
+      const p = ease((T - h.born) / 0.45), r = Math.max(2, h.r.v);
+      h.el.setAttribute('d', p > 0.01 ? nib(circ(h.x.v, h.y.v, r, p), 1.8 + (r - 6) * 0.03, 0.35) : '');
+    }
+    // "me": above the dot while small, inside the ring once it is a stage
+    const big = clamp((hub.r.v - 10) / 8, 0, 1), hv = clamp((T - hub.born - 0.3) / 0.4, 0, 1);
+    labOut.setAttribute('x', f1(hub.x.v)); labOut.setAttribute('y', f1(hub.y.v - hub.r.v - 11));
+    labOut.setAttribute('opacity', f1(clamp(1 - big * 2, 0, 1) * hv * 100) / 100);
+    labIn.setAttribute('x', f1(hub.x.v)); labIn.setAttribute('y', f1(hub.y.v + 6));
+    labIn.setAttribute('opacity', f1(clamp(big * 2 - 1, 0, 1) * hv * 100) / 100);
+    glow.setAttribute('cx', f1(hub.x.v)); glow.setAttribute('cy', f1(hub.y.v));
+    glow.setAttribute('opacity', f1(clamp((hub.r.v - 8) / 14, 0, 1) * hv * 100) / 100);
+    // the chip
+    const pa = ai.show ? ease((T - ai.shownAt) / 0.6) : 1;
+    const aop = ai.show ? (T >= ai.shownAt ? 1 : 0) : clamp(1 - (T - ai.hiddenAt) / 0.3, 0, 1);
+    aiG.setAttribute('transform', `translate(${f1(ai.x.v)} ${f1(ai.y.v)})`);
+    aiG.setAttribute('opacity', f1(aop * 100) / 100);
+    aiBody.setAttribute('d', pa > 0.01 ? nib(bodyPts.slice(0, Math.max(2, Math.round(bodyPts.length * pa))), 2.2, 0.35) : '');
+    aiPins.setAttribute('opacity', f1(clamp((pa - 0.5) * 2, 0, 1) * 100) / 100);
+    aiTxt.setAttribute('opacity', f1(clamp((pa - 0.6) * 2.5, 0, 1) * 100) / 100);
+    // lines bend around the stage and the chip instead of running through them
+    const obst = [[hub, (hub.r.v + 12) * clamp((hub.r.v - 9) / 9, 0, 1)], [ai, 36 * aop]];
+    const flow = reduced ? 0 : T * 14;
+    for (const [key, e] of edges) {
+      const alpha = e.dying ? 1 - (T - e.dying) / 0.3 : 1;
+      if (alpha <= 0) { e.eg.remove(); edges.delete(key); continue; }
+      e.eg.setAttribute('opacity', f1(alpha * 100) / 100);
+      const S = STYLE[e.kind], A = pos(e.a), B = pos(e.b);
+      const L0 = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, ux = (B[0] - A[0]) / L0, uy = (B[1] - A[1]) / L0;
+      let ox = 0, oy = 0;
+      for (const [o, R] of obst) {
+        if (R < 1 || o === e.a || o === e.b) continue;
+        const qx = o.x.v - A[0], qy = o.y.v - A[1], t = (qx * ux + qy * uy) / L0;
+        if (t < 0.06 || t > 0.94) continue;
+        const d = -qx * uy + qy * ux;              // signed distance along the left normal
+        if (Math.abs(d) >= R) continue;
+        const tt = clamp(t, 0.15, 0.85), push = ((R - Math.abs(d)) / (2 * tt * (1 - tt))) * (d >= 0 ? -1 : 1);
+        ox += -uy * push; oy += ux * push;
+      }
+      const qx = (A[0] + B[0]) / 2 + ox, qy = (A[1] + B[1]) / 2 + oy, P = [], C = [0];
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24, u = 1 - t;
+        P.push([u * u * A[0] + 2 * u * t * qx + t * t * B[0], u * u * A[1] + 2 * u * t * qy + t * t * B[1]]);
+        if (i) C.push(C[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+      }
+      const at = (s) => {
+        s = clamp(s, 0, C[24]); let i = 1;
+        while (i < 24 && C[i] < s) i++;
+        const k = (s - C[i - 1]) / (C[i] - C[i - 1] || 1);
+        return [lerp(P[i - 1][0], P[i][0], k), lerp(P[i - 1][1], P[i][1], k)];
+      };
+      const s0 = rad(e.a), s1 = C[24] - rad(e.b), len = s1 - s0;
+      const p = ease((T - e.born) / (0.4 + len / 900)), sd = s0 + Math.max(0, len) * p;
+      if (len < 3 || sd - s0 < 0.6) { e.base.setAttribute('d', ''); e.dash.setAttribute('d', ''); continue; }
+      const n = clamp(Math.round((sd - s0) / 7) + 2, 3, 40), seg = [];
+      for (let i = 0; i < n; i++) seg.push(at(lerp(s0, sd, i / (n - 1))));
+      e.base.setAttribute('d', nib(seg, S.w, 0.5));
+      if (!S.dash) { e.dash.setAttribute('d', ''); continue; }
+      // beads, moving from source to target; they swell in at the source and thin out at the target
+      const per = 22; let d = '';
+      for (let s = s0 + (flow % per) - per; s < sd; s += per) {
+        const a0 = Math.max(s, s0), a1 = Math.min(s + S.dash, sd);
+        if (a1 < a0) continue;
+        const f = clamp(Math.min(a0 - s0, s1 - a1) / 9, 0, 1);
+        if (f < 0.15) continue;
+        const m0 = at(a0), m1 = at(Math.max(a1, a0 + 0.5));   // never a zero-length bead
+        d += nib([m0, [(m0[0] + m1[0]) / 2, (m0[1] + m1[1]) / 2], m1], S.dw * (0.35 + 0.65 * f), 0.5);
+      }
+      if (reduced && p >= 1) {   // no motion: say the direction with a small arrowhead instead
+        const tip = at(s1), bk = at(s1 - 6), an = Math.atan2(tip[1] - bk[1], tip[0] - bk[0]);
+        const h = (da) => [tip[0] - 8 * Math.cos(an + da), tip[1] - 8 * Math.sin(an + da)];
+        d += nib([h(0.45), tip, h(-0.45)], 1.5, 0.5);
+      }
+      e.dash.setAttribute('d', d);
+    }
+  }
+
+  // ---- controls: English pills, like the rest of the site's chrome ----
+  const ctl = document.createElement('div');
+  ctl.className = 'pn-net-ctl'; ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-label', 'Network shape');
+  for (const k of ORDER) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.m = k; b.textContent = k;
+    ctl.appendChild(b);
+  }
+  st.appendChild(ctl);
+  ctl.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    auto = false; setMode(b.dataset.m); kick();
+  });
+
+  // ---- loop: runs only while on screen; with reduced motion, one frame per change ----
+  let vis = false, running = false, last = 0;
+  function kick() { if (running) return; running = true; last = performance.now(); requestAnimationFrame(tick); }
+  function tick(ms) {
+    const dt = Math.min(0.05, Math.max(0, (ms - last) / 1000)); last = ms;
+    const T = ms / 1000;
+    if (auto && revealed && T > autoAt) { setMode(ORDER[(ORDER.indexOf(mode) + 1) % ORDER.length]); autoAt = T + 5; }
+    step(dt, T); render(T);
+    if (vis && !reduced) requestAnimationFrame(tick); else running = false;
+  }
+  onVisible(st, (v) => { vis = v; if (v) { if (!revealed) reveal(); else autoAt = Math.max(autoAt, now() + 2.5); kick(); } });
+  setMode('1:1', true);
+  render(now());
+}
+
+function penTimeline(pen, lang) {
+  const { g, st } = pen;
+  const ko = lang === 'ko';
+  const W = 720, H = 720;
+  const NOW = 2026.93, Y0 = 2022, Y1 = 2029.5;
+  const X0 = 140, X1 = 680, XR = 700, AY = 124;     // time axis; tasks share its left edge
+  const B0 = 192, LP = 34, JP = 98;                  // first baseline, line pitch, job pitch (room between jobs)
+  const STAGES = [
+    { y: 2022.9, k: 'L1', ko: ['대화', '자연스러운 말로 대화한다', 'ChatGPT 출시'], en: ['Chatbots', 'converses in natural language', 'ChatGPT launches'] },
+    { y: 2024.7, k: 'L2', ko: ['추론', '사람 수준으로 문제를 푼다', '추론 모델의 등장'], en: ['Reasoners', 'solves problems at a human level', 'reasoning models arrive'] },
+    { y: 2025.3, k: 'L3', ko: ['에이전트', '며칠씩 일을 맡아 수행한다', '실제 업무를 하는 에이전트'], en: ['Agents', 'carries out work for days on its own', 'agents doing real work'] },
+    { y: 2026.6, k: 'L4', ko: ['혁신가', '새로운 것을 발견하고 발명한다', '예측 · 올트먼, 아모데이'], en: ['Innovators', 'discovers and invents', 'forecast · Altman, Amodei'] },
+    { y: 2027.5, k: 'R', ko: ['로봇', '현실 세계에서 몸으로 일한다', '예측 · 올트먼'], en: ['Robots', 'works in the physical world', 'forecast · Altman'] },
+    { y: 2028.6, k: 'L5', ko: ['조직', '한 회사의 일을 통째로 해낸다', '아무도 날짜를 모른다'], en: ['Organizations', 'does the work of a whole company', 'no one knows when'] },
+  ];
+  const R = { r: tr(lang, '책임', 'responsibility'), b: tr(lang, '몸', 'body'), p: tr(lang, '인격', 'personhood'), e: tr(lang, '관계', 'relationship') };
+  // [task, stage key that takes it | null, what keeps it human]
+  const JOBS = ko ? [
+    ['번역가', [['초벌 번역', 'L1'], ['용어 통일', 'L1'], ['문장 다듬기', 'L2'], ['작가의 목소리 옮기기', null, 'p'], ['번역 공증에 서명', null, 'r']]],
+    ['회계사', [['이상 거래 탐지', 'L2'], ['장부 정리', 'L3'], ['신고서 작성', 'L3'], ['절세 전략', 'L4'], ['감사 의견에 서명', null, 'r']]],
+    ['개발자', [['반복 코드', 'L1'], ['디버깅', 'L2'], ['기능 구현', 'L3'], ['설계', 'L4'], ['무엇을 만들지 결정', null, 'r']]],
+    ['외과의사', [['영상 판독', 'L2'], ['수술 계획', 'L4'], ['봉합 보조', 'R'], ['환자와의 대화', null, 'p'], ['결과를 책임지기', null, 'r']]],
+    ['목사', [['설교문 초안', 'L1'], ['행정', 'L3'], ['상담', null, 'p'], ['장례와 결혼 집례', null, 'b'], ['공동체가 모이는 자리', null, 'e']]],
+  ] : [
+    ['Translator', [['First draft', 'L1'], ['Terminology', 'L1'], ['Line editing', 'L2'], ["Carrying the author's voice", null, 'p'], ['Signing a certified translation', null, 'r']]],
+    ['Accountant', [['Fraud detection', 'L2'], ['Bookkeeping', 'L3'], ['Filing returns', 'L3'], ['Tax strategy', 'L4'], ['Signing the audit opinion', null, 'r']]],
+    ['Developer', [['Boilerplate', 'L1'], ['Debugging', 'L2'], ['Building features', 'L3'], ['Architecture', 'L4'], ['Deciding what to build', null, 'r']]],
+    ['Surgeon', [['Reading scans', 'L2'], ['Surgical planning', 'L4'], ['Assisted suturing', 'R'], ['Talking with the patient', null, 'p'], ['Answering for the outcome', null, 'r']]],
+    ['Pastor', [['Drafting sermons', 'L1'], ['Administration', 'L3'], ['Counselling', null, 'p'], ['Funerals and weddings', null, 'b'], ['Being where a community gathers', null, 'e']]],
+  ];
+  const yearOf = Object.fromEntries(STAGES.map((s) => [s.k, s.y]));
+  const X = (y) => X0 + ((y - Y0) / (Y1 - Y0)) * (X1 - X0);
+  const XN = X(NOW);
+  st.classList.add('ptl');
+
+  // conservative width estimate (used until the real fonts can be measured)
+  const est = (s, fs) => { let w = 0; for (const c of s) w += /[ㄱ-힣]/.test(c) ? 1 : c === ' ' ? 0.3 : 0.55; return w * fs; };
+  const meas = (el, fb) => { try { const w = el.getComputedTextLength(); return w > 0 ? w : fb; } catch (e) { return fb; } };
+  // a math label whose letters are italic (rebuilt in place)
+  const setMath = (el, src) => {
+    el.textContent = '';
+    for (const part of src.match(/[A-Za-z]+|[^A-Za-z]+/g) || []) { const s = svgEl('tspan', { class: /[A-Za-z]/.test(part) ? 'i' : 'u' }, el); s.textContent = part; }
+  };
+
+  /* ---- readout: year, stage, note ---------------------------------- */
+  const yearEl = pen.after(svgEl('text', { x: 24, y: 40, class: 'pn-math pn-big' }, g), 0.1);
+  const title = pen.after(svgEl('text', { x: X0, y: 40, class: 'pn-label' }, g), 0.2);
+  const keyEl = svgEl('tspan', { class: 'ptl-k pn-blue' }, title);
+  const nameEl = svgEl('tspan', {}, title);
+  const noteEl = pen.after(svgEl('text', { x: X0, y: 64, class: 'pn-note' }, g), 0.3);
+
+  /* ---- the AI chip at the origin of the time arrow ------------------ */
+  const chip = (cx, cy, s, at) => {
+    const h = 32 * s, r = 10 * s, l = 2 * h - 2 * r, p = 12 * s, q = (n) => f1(n);
+    pen.stroke(`M${q(cx - h + r)} ${q(cy - h)}h${q(l)}a${q(r)} ${q(r)} 0 0 1 ${q(r)} ${q(r)}v${q(l)}a${q(r)} ${q(r)} 0 0 1 ${q(-r)} ${q(r)}h${q(-l)}a${q(r)} ${q(r)} 0 0 1 ${q(-r)} ${q(-r)}v${q(-l)}a${q(r)} ${q(r)} 0 0 1 ${q(r)} ${q(-r)}z`, { w: 2.2, at });
+    // one stroke per pin: a multi-part path would be joined up by the nib
+    for (const o of [-16 * s, 0, 16 * s]) {
+      for (const d of [`M${q(cx + o)} ${q(cy - h - p)}v${q(p)}`, `M${q(cx + o)} ${q(cy + h)}v${q(p)}`, `M${q(cx - h - p)} ${q(cy + o)}h${q(p)}`, `M${q(cx + h)} ${q(cy + o)}h${q(p)}`]) pen.stroke(d, { w: 1.3, thin: 0.6, at: at + 0.15 });
+    }
+    pen.after(penMath(g, cx, cy + 5, 'AI', { 'text-anchor': 'middle', class: 'pn-math pn-sm' }), at + 0.2);
+  };
+  chip(76, AY, 0.7, 0);
+
+  /* ---- the time axis: solid up to now, dashed beyond, broken at each stage ---- */
+  const gapAt = (x) => STAGES.some((s) => Math.abs(X(s.y) - x) < 8);
+  // the axis writes itself left to right; when(x) is the moment the nib passes x
+  const trail = [[X0 - 24, 0.25]];
+  const when = (x) => { let i = 1; while (i < trail.length - 1 && trail[i][0] < x) i++; const [a, ta] = trail[i - 1], [b, tb] = trail[i] || trail[i - 1]; return b > a ? lerp(ta, tb, clamp((x - a) / (b - a), 0, 1)) : ta; };
+  let t = 0.25;
+  const cuts = [X0 - 24, ...STAGES.filter((s) => s.y <= NOW).flatMap((s) => [X(s.y) - 8, X(s.y) + 8]), XN];
+  for (let i = 0; i < cuts.length; i += 2) {
+    const s = pen.stroke(`M${f1(cuts[i])} ${AY}L${f1(cuts[i + 1])} ${AY}`, { w: 2, speed: 900, at: t });
+    t += s.dur; trail.push([cuts[i + 1], t]);
+  }
+  for (let x = XN + 6; x + 7 <= X1 + 14; x += 13) {
+    if (gapAt(x) || gapAt(x + 7)) continue;
+    pen.stroke(`M${f1(x)} ${AY}L${f1(x + 7)} ${AY}`, { w: 2, at: t }); t += 0.035; trail.push([x + 7, t]);
+  }
+  pen.stroke(`M${X1 + 7} ${AY - 4.5}L${X1 + 14} ${AY}L${X1 + 7} ${AY + 4.5}`, { w: 1.6, at: t });
+  // even years below the axis
+  for (let y = 2022; y <= 2028; y += 2) {
+    pen.stroke(`M${f1(X(y))} ${AY + 4}L${f1(X(y))} ${AY + 9}`, { w: 1.3, speed: 300, at: when(X(y)) });
+    pen.after(penText(g, f1(X(y)), 148, String(y), 'pn-num pn-c'), when(X(y)) + 0.05);
+  }
+  // now
+  pen.stroke(`M${f1(XN)} ${AY - 10}L${f1(XN)} ${AY + 10}`, { w: 1.6, thin: 0.6, at: when(XN) });
+  pen.after(penText(g, f1(XN), 148, tr(lang, '지금', 'now'), 'pn-note pn-c'), when(XN) + 0.1);
+  // stage marks: drawn rings up to now, dashed rings for forecasts; a key above each
+  const marks = STAGES.map((s) => {
+    const x = f1(X(s.y)), at = when(X(s.y));
+    if (s.y <= NOW) pen.stroke(`M${x} ${AY - 5}a5 5 0 1 1 -0.1 0`, { w: 1.8, thin: 0.5, at });
+    else pen.after(svgEl('circle', { cx: x, cy: AY, r: 5, fill: 'none', stroke: PEN.ink, 'stroke-width': 1.1, 'stroke-dasharray': '2.1 2.2' }, g), at);
+    const key = pen.after(penMath(g, x, 106, s.k, { 'text-anchor': 'middle', class: 'pn-math pn-faint' }), at + 0.1);
+    return { s, key };
+  });
+  // moving parts: filled stage dots and the cursor, revealed with the drawing
+  const dyn = pen.after(svgEl('g', {}, g), t);
+  marks.forEach((m) => { m.dot = svgEl('circle', { cx: f1(X(m.s.y)), cy: AY, r: 2.4, fill: PEN.blue, opacity: 0, class: 'pn-swap' }, dyn); });
+  const cursor = svgEl('circle', { cx: X0, cy: AY, r: 4.5, fill: PEN.blue }, dyn);
+
+  /* ---- jobs: tasks the machine can take on the first ruled line, ----
+     ---- what stays human on the second, each with its reason       ---- */
+  const AREA = XR - X0;
+  const rule = 'rgba(243,240,232,.2)';
+  const rows = JOBS.map(([job, tasks], j) => {
+    const b = B0 + j * JP, at = 0.9 + j * 0.18;
+    pen.stroke(`M${X0} ${b + 8}L${XR} ${b + 8}`, { w: 1.1, thin: 0.7, color: rule, speed: 1600, at });
+    pen.stroke(`M${X0} ${b + LP + 8}L${XR} ${b + LP + 8}`, { w: 1.1, thin: 0.7, color: rule, speed: 1600, at: at + 0.08 });
+    pen.after(penText(g, 24, b, job, 'pn-label ptl-job'), at);
+    const count = pen.after(svgEl('text', { x: 24, y: b + LP, class: 'pn-math pn-sm pn-faint' }, g), at + 0.05);
+    const mk = ([s, k, h], base, i) => ({
+      s, base, y: k ? yearOf[k] : null, p: 0, goal: 0,
+      el: pen.after(penText(g, X0, base, s, 'pn-label ptl-task'), at + 0.15 + i * 0.06),
+      tag: h ? pen.after(penText(g, X0, base + 26, R[h], 'pn-note ptl-tag'), at + 0.45 + i * 0.04) : null,
+    });
+    const ai = tasks.filter((x) => x[1]).map((x, i) => mk(x, b, i));
+    const hu = tasks.filter((x) => !x[1]).map((x, i) => mk(x, b + LP, ai.length + i));
+    return { count, n: tasks.length, ai, lines: [ai, hu] };
+  });
+  const aiTasks = rows.flatMap((r) => r.ai), N = rows.reduce((a, r) => a + r.n, 0);
+  const strikes = svgEl('g', {}, g);
+  aiTasks.forEach((x) => { x.strike = svgEl('path', { fill: PEN.blue }, strikes); });
+  const kinds = [...new Set(rows.flatMap((r) => r.lines[1]).map((x) => x.tag && x.tag.textContent).filter(Boolean))];
+
+  // lay each ruled line out from measured widths (the type sizes come from the
+  // stylesheet, so read them); squeeze a line only if a font runs wide
+  const size = (el, fb) => parseFloat(getComputedStyle(el).fontSize) || fb;
+  function layout() {
+    for (const r of rows) for (const line of r.lines) {
+      line.forEach((x) => {
+        x.el.style.fontSize = ''; x.fs = size(x.el, 17);
+        if (x.tag) { x.tag.style.fontSize = ''; x.tfs = size(x.tag, 15); x.tag.setAttribute('y', f1(x.base + 12 + x.tfs * 0.82)); }
+      });
+      const ws = line.map((x) => [meas(x.el, est(x.s, x.fs)), x.tag ? meas(x.tag, est(x.tag.textContent, x.tfs)) : 0]);
+      const sum = ws.reduce((a, [w, v]) => a + Math.max(w, v), 0), n = line.length;
+      const gap = n > 1 ? clamp((AREA - sum) / (n - 1), 12, 26) : 0;
+      const k = Math.min(1, (AREA - gap * (n - 1)) / sum);
+      let x0 = X0;
+      line.forEach((x, i) => {
+        if (k < 1) { x.fs *= k; x.el.style.fontSize = f1(x.fs) + 'px'; if (x.tag) x.tag.style.fontSize = f1(x.tfs * k) + 'px'; }
+        x.x = x0; x.w = ws[i][0] * k;
+        x.el.setAttribute('x', f1(x0)); if (x.tag) x.tag.setAttribute('x', f1(x0));
+        x0 += Math.max(ws[i][0], ws[i][1]) * k + gap;
+        if (x.strike) { x.pts = strikePts(x); drawStrike(x); }
+      });
+    }
+  }
+  // the strike: a slightly rising, faintly bowed nib line through the word
+  function strikePts(x) {
+    const a = x.x - 4, z = x.x + x.w + 4, y = x.base - x.fs * (ko ? 0.36 : 0.3), out = [];
+    for (let i = 0; i <= 24; i++) { const u = i / 24; out.push([lerp(a, z, u), y + 1.2 - 2.4 * u - 1.6 * Math.sin(Math.PI * u)]); }
+    return out;
+  }
+  function drawStrike(x) {
+    if (!x.pts || x.p <= 0.001) { x.strike.setAttribute('d', ''); return; }
+    const f = x.p * 24, i = Math.floor(f), pts = x.pts.slice(0, i + 1);
+    if (i < 24) { const a = x.pts[i], b = x.pts[i + 1], u = f - i; pts.push([lerp(a[0], b[0], u), lerp(a[1], b[1], u)]); }
+    if (pts.length < 2) pts.push([pts[0][0] + 0.5, pts[0][1]]);
+    x.strike.setAttribute('d', nib(pts, 2.3, 0.4));
+  }
+
+  /* ---- the closing line ---------------------------------------------- */
+  const MY = B0 + 4 * JP + LP + 64;                  // below the last row's reason tags
+  const msgA = pen.after(svgEl('text', { x: 24, y: MY, class: 'pn-note' }, g), 2.0);
+  const msgB = svgEl('text', { x: 24, y: MY + 26, class: 'pn-label pn-red pn-swap', opacity: 0 }, pen.after(svgEl('g', {}, g), 2.0));
+  msgB.textContent = kinds.join(' · ');
+  const msg = (parts) => {
+    msgA.textContent = '';
+    for (const [s, em] of parts) svgEl('tspan', em ? { fill: PEN.ink, style: `color:${PEN.ink}` } : {}, msgA).textContent = s;
+  };
+
+  /* ---- controls (English UI) and scrubbing on the axis ---------------- */
+  const ctrl = document.createElement('div');
+  ctrl.className = 'ptl-ctrl';
+  ctrl.innerHTML = `<button type="button" class="ptl-play">Play</button><input class="ptl-range" type="range" min="${Y0}" max="${Y1}" step="0.01" value="${Y0}" aria-label="Year">`;
+  st.appendChild(ctrl);
+  const btn = ctrl.querySelector('.ptl-play'), range = ctrl.querySelector('.ptl-range');
+  range.style.color = PEN.blue;
+  const hit = svgEl('rect', { x: X0 - 16, y: AY - 36, width: X1 - X0 + 32, height: 64, fill: 'transparent', class: 'ptl-hit' }, g);
+
+  let year = Y0, playing = false, touched = false, drag = false, raf = 0, last = 0, curK = null;
+  const label = () => { btn.textContent = playing ? 'Pause' : year >= Y1 - 1e-6 ? 'Replay' : 'Play'; };
+  function set(y, fromTick) {
+    year = clamp(y, Y0, Y1);
+    range.value = year.toFixed(2);
+    cursor.setAttribute('cx', f1(X(year)));
+    yearEl.textContent = String(Math.floor(year));
+    const cur = [...STAGES].reverse().find((s) => s.y <= year);
+    if ((cur && cur.k) !== curK) {
+      curK = cur && cur.k;
+      const L = cur && cur[ko ? 'ko' : 'en'];
+      setMath(keyEl, cur ? cur.k : '');
+      nameEl.setAttribute('dx', cur ? 10 : 0);
+      nameEl.textContent = L ? `${L[0]} — ${L[1]}` : tr(lang, 'AI 이전', 'Before AI');
+      noteEl.textContent = L ? L[2] : '';
+    }
+    marks.forEach((m) => { const on = m.s.y <= year; m.dot.setAttribute('opacity', on ? 1 : 0); m.key.classList.toggle('pn-faint', !on); });
+    let moved = 0;
+    for (const x of aiTasks) { const on = year >= x.y; x.goal = on ? 1 : 0; x.el.classList.toggle('ptl-gone', on); moved += on; }
+    rows.forEach((r) => { r.count.textContent = `${r.n - r.ai.filter((x) => x.goal).length}/${r.n}`; });
+    const done = moved === aiTasks.length;
+    rows.forEach((r) => r.lines[1].forEach((x) => x.tag?.classList.toggle('pn-red', done)));
+    msgB.setAttribute('opacity', done ? 1 : 0);
+    msg(!cur ? [[tr(lang, 'Play를 눌러 시간을 흘려 보세요. 시간축을 끌어도 됩니다.', 'Press Play to let time run, or drag along the timeline.')]]
+      : done ? [[tr(lang, '계단을 끝까지 올라도 남는 일들', 'What remains after every stage')]]
+      : ko ? [[`${N}개의 일 중 `], [`${moved}개`, 1], ['가 넘어갔습니다. 사라진 직업은 아직 없습니다.']]
+      : [[String(moved), 1], [` of ${N} tasks have moved. No job has disappeared.`]]);
+    label();
+    if (!fromTick) kick();
+  }
+  function tick(T) {
+    raf = 0;
+    const dt = last ? Math.min(0.05, (T - last) / 1000) : 1 / 60; last = T;
+    if (!pen.visible) { pause(); aiTasks.forEach((x) => { x.p = x.goal; drawStrike(x); }); last = 0; return; }
+    if (playing) { set(year + dt * 0.75, true); if (year >= Y1) pause(); }
+    let moving = false;
+    for (const x of aiTasks) {
+      if (x.p === x.goal) continue;
+      x.p = reduced ? x.goal : x.goal > x.p ? Math.min(1, x.p + dt * 2.4) : Math.max(0, x.p - dt * 3.2);
+      drawStrike(x);
+      if (x.p !== x.goal) moving = true;
+    }
+    if (playing || moving) raf = requestAnimationFrame(tick); else last = 0;
+  }
+  function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
+  function start() { if (year >= Y1 - 1e-6) set(Y0); playing = true; label(); kick(); }
+  function pause() { playing = false; label(); }
+
+  btn.addEventListener('click', () => { touched = true; playing ? pause() : start(); });
+  range.addEventListener('input', () => { touched = true; pause(); set(+range.value); });
+  const yrAt = (e) => {
+    const x = pen.point(e).x, m = STAGES.find((s) => Math.abs(X(s.y) - x) < 8);
+    return m ? m.y + 0.01 : Y0 + ((x - X0) / (X1 - X0)) * (Y1 - Y0);
+  };
+  hit.addEventListener('pointerdown', (e) => { touched = true; drag = true; pause(); hit.setPointerCapture(e.pointerId); set(yrAt(e)); });
+  hit.addEventListener('pointermove', (e) => { if (drag) set(yrAt(e)); });
+  hit.addEventListener('pointerup', () => { drag = false; });
+  hit.addEventListener('pointercancel', () => { drag = false; });
+
+  layout();
+  set(Y0);
+  document.fonts?.ready.then(layout);
+  document.fonts?.addEventListener?.('loadingdone', layout);
+  // after the drawing has written itself on, let time run once — if the reader
+  // scrolled away meanwhile, wait until the figure is back in view
+  let seen = false, due = false;
+  const autoplay = () => { if (due && !touched && pen.visible) { due = false; start(); } };
+  onVisible(st, (v) => {
+    if (!v) return pause();
+    if (!seen) { seen = true; layout(); }
+    if (due) setTimeout(autoplay, 400);
+  });
+  pen.onDone = () => {
+    if (touched) return;
+    if (reduced) return set(NOW);
+    due = true;
+    setTimeout(autoplay, 500);
+  };
+}
+
+/* attention — Apple-clean: pick a word, ribbons rise to every word it looks at; weights are a softmax, so they add to 100% */
+function attention(fig, lang) {
+  const st = stage(fig);
+  st.classList.add('att');
+  const mono = PEN.hue.length === 1;
+  st.style.setProperty('--tint', mono ? '15%' : '28%');
+  const cl = (v, a, b) => Math.min(b, Math.max(a, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  // cubic-bezier(.2,.9,.25,1), solved by bisection
+  const ease = (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    const bz = (p1, p2, t) => 3 * p1 * t * (1 - t) * (1 - t) + 3 * p2 * t * t * (1 - t) + t * t * t;
+    let lo = 0, hi = 1, t = x;
+    for (let k = 0; k < 24; k++) { t = (lo + hi) / 2; if (bz(0.2, 0.25, t) < x) lo = t; else hi = t; }
+    return bz(0.9, 1, t);
+  };
+
+  // tokens: whitespace words (punctuation stays on its word so it never wraps alone)
+  const T = tr(lang, '고양이가 매트 위에 앉았다, 그것은 따뜻했기 때문이다', 'The cat sat on the mat because it was warm').trim().split(/\s+/).slice(0, 12);
+  const n = T.length;
+  const clean = (s) => s.replace(/[,.!?;:…]+$/, ''), low = (s) => clean(s).toLowerCase();
+  const col = (j) => PEN.hue[j % PEN.hue.length];
+  const DET = ['the', 'a', 'an'];
+  const SEM = lang === 'ko' ? {
+    '그것은': { '고양이가': 4, '매트': 1.6, '따뜻했기': 0.8 },
+    '따뜻했기': { '그것은': 2.4, '매트': 2.2, '고양이가': 0.9 },
+    '앉았다': { '고양이가': 2.8, '위에': 1.6, '매트': 1.3 },
+    '고양이가': { '앉았다': 2.2, '그것은': 1.8 },
+    '매트': { '위에': 2.4, '앉았다': 1.3, '따뜻했기': 1 },
+    '위에': { '매트': 2.8, '앉았다': 1.4 },
+    '때문이다': { '따뜻했기': 2.6, '앉았다': 1.6, '그것은': 0.8 },
+  } : {
+    it: { cat: 4, mat: 1.6, warm: 0.8 },
+    warm: { it: 2.4, mat: 2, cat: 1, was: 0.8 },
+    sat: { cat: 2.8, mat: 1.4, on: 1.2 },
+    cat: { sat: 2.2, it: 1.8 },
+    mat: { on: 2.4, sat: 1.3, warm: 1 },
+    on: { mat: 2.8, sat: 1.4 },
+    because: { warm: 2.6, sat: 1.6, was: 0.8 },
+    was: { it: 2.4, warm: 2 },
+  };
+  const overlap = (a, b) => { const A = new Set(a), B = new Set(b); let c = 0; A.forEach((x) => B.has(x) && c++); return (2 * c) / Math.max(A.size, B.size, 1); };
+  const HEADS = [
+    { label: tr(lang, '의미', 'Meaning'), desc: tr(lang, '뜻으로 이어진 단어를 봅니다', 'Looks for words linked in meaning'), temp: 1,
+      s: (i, j) => {
+        if (i === j) return 1;
+        const a = low(T[i]), b = low(T[j]);
+        if (SEM[a]) return SEM[a][b] || 0;
+        if (DET.includes(a)) return j === i + 1 ? 2.6 : 0;
+        return overlap(a, b);
+      } },
+    { label: tr(lang, '이전 단어', 'Previous'), desc: tr(lang, '바로 앞 단어를 봅니다', 'Looks at the word just before'), temp: 1,
+      s: (i, j) => (i === 0 ? (j === 0 ? 3 : 0) : j === i - 1 ? 4 : j === i ? 1.2 : 0) },
+    { label: tr(lang, '거리', 'Position'), desc: tr(lang, '가까운 단어일수록 더 봅니다', 'Looks more at nearby words'), temp: 1,
+      s: (i, j) => -0.9 * Math.abs(i - j) },
+  ];
+  // softmax over every key (bidirectional), then whole percentages that add to exactly 100
+  const softmax = (h, i) => {
+    const s = T.map((_, j) => HEADS[h].s(i, j) / HEADS[h].temp), m = Math.max(...s);
+    const e = s.map((v) => Math.exp(v - m)), z = e.reduce((a, b) => a + b, 0);
+    return e.map((v) => v / z);
+  };
+  const percents = (w) => {
+    const raw = w.map((v) => v * 100), out = raw.map(Math.floor);
+    const left = 100 - out.reduce((a, b) => a + b, 0);
+    raw.map((v, j) => [v - out[j], j]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, j]) => out[j]++);
+    return out;
+  };
+
+  st.innerHTML = `
+    <div class="att-seg" role="group" aria-label="${tr(lang, '어텐션 헤드', 'Attention head')}"><span class="att-thumb" aria-hidden="true"></span></div>
+    <p class="att-desc"></p>
+    <div class="att-sent" role="group" aria-label="${tr(lang, '문장 — 단어를 고르면 그 단어가 어디를 보는지 보여줍니다', 'Sentence — pick a word to see where it looks')}"></div>
+    <div class="att-bar" aria-hidden="true"></div>
+    <p class="att-read" aria-live="polite"><span class="att-rq"></span><span class="att-ar">→</span><span class="att-rk"></span><span class="att-rp"></span><span class="att-sum">${tr(lang, '합계 100%', 'total 100%')}</span></p>`;
+  const seg = st.querySelector('.att-seg'), thumb = st.querySelector('.att-thumb'), desc = st.querySelector('.att-desc');
+  const sent = st.querySelector('.att-sent'), bar = st.querySelector('.att-bar');
+  const rq = st.querySelector('.att-rq'), rk = st.querySelector('.att-rk'), rp = st.querySelector('.att-rp');
+
+  const btns = HEADS.map((h, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = h.label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { lastUser = Date.now(); if (k !== head) go(q, k); });
+    seg.appendChild(b);
+    return b;
+  });
+
+  const svg = svgEl('svg', { class: 'att-svg', 'aria-hidden': 'true' }, sent);
+  const paths = T.map((_, j) => svgEl('path', { fill: 'none', stroke: col(j), 'stroke-linecap': 'round', pathLength: 1, opacity: 0 }, svg));
+  const halo = svgEl('circle', { r: 9, opacity: 0 }, svg), dot = svgEl('circle', { r: 3.6, opacity: 0 }, svg), dot2 = svgEl('circle', { r: 2.6, opacity: 0 }, svg);
+
+  const toks = T.map((t, j) => {
+    const el = document.createElement('span');
+    el.className = 'att-tok';
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.style.setProperty('--c', col(j));
+    el.style.setProperty('--i', j);
+    el.innerHTML = '<span class="att-w"></span><span class="att-p">0%</span>';
+    el.firstChild.textContent = t;
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(j); });
+    el.addEventListener('pointerdown', () => pick(j));
+    el.addEventListener('focus', () => pick(j));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); toks[cl(j + (e.key === 'ArrowRight' ? 1 : -1), 0, n - 1)].focus(); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(j); }
+    });
+    sent.appendChild(el);
+    return el;
+  });
+  const pills = toks.map((e) => e.firstChild), pEls = toks.map((e) => e.lastChild);
+  const segs = T.map((_, j) => { const i = document.createElement('i'); i.style.setProperty('--c', col(j)); bar.appendChild(i); return i; });
+
+  // animated state; everything tweens from wherever it is drawn right now
+  let q = Math.max(0, T.findIndex((t) => ['it', '그것은', 'they', 'he', 'she', '그는', '그녀는'].includes(low(t))));
+  let head = 0, r = 0, rF = 0, kNow = 1, t0 = 0, dur = 0;
+  const w = new Array(n).fill(0), aw = w.slice(), ps = w.slice();
+  let wF = w.slice(), awF = w.slice(), pF = w.slice(), wT = w.slice(), awT = w.slice(), pT = w.slice();
+  const G = T.map(() => null), GF = T.map(() => null);   // ribbon geometry: drawn now / at last retarget
+  let D = null, DF = null;                                // the two query dots [topX, topY, botX, botY]
+  let P = [], Hm = 50, sc = 1, sizeKey = '', raf = 0, visible = false, shown = false, ready = false, over = false, lastUser = 0, timer = 0;
+
+  // wrap lines evenly (like text-wrap: balance) so ribbons have a calm shape
+  function balance() {
+    sent.style.maxWidth = '';
+    const rows = () => new Set(toks.map((t) => t.offsetTop)).size, n0 = rows();
+    if (n0 < 2) return;
+    let lo = sent.offsetWidth * 0.35, hi = sent.offsetWidth;
+    for (let k = 0; k < 10; k++) { const mid = (lo + hi) / 2; sent.style.maxWidth = mid + 'px'; rows() > n0 ? (lo = mid) : (hi = mid); }
+    sent.style.maxWidth = Math.ceil(hi) + 1 + 'px';
+  }
+  function placeThumb() {
+    const b = btns[head];
+    thumb.style.width = b.offsetWidth + 'px';
+    thumb.style.transform = `translateX(${b.offsetLeft}px)`;
+  }
+  function layout() {
+    // re-balance when the column width OR the word widths change (late web-font swap, e.g. Pretendard)
+    const key = st.clientWidth + ':' + toks.map((t) => t.offsetWidth).join(',');
+    if (key !== sizeKey) { sizeKey = key; balance(); }
+    // offsets ignore the intro transform, so ribbons land where tokens will rest
+    const tops = [...new Set(toks.map((t) => t.offsetTop))].sort((a, b) => a - b);
+    P = toks.map((t, j) => ({
+      x: t.offsetLeft + pills[j].offsetLeft + pills[j].offsetWidth / 2,
+      top: t.offsetTop + pills[j].offsetTop - 3,
+      bot: t.offsetTop + t.offsetHeight + 7,
+      row: tops.indexOf(t.offsetTop),
+    }));
+    const cs = getComputedStyle(sent);
+    Hm = ((parseFloat(cs.rowGap) || 46) - 10) / 0.75;
+    sc = (parseFloat(cs.fontSize) || 30) / 30;
+    placeThumb();
+    draw();
+  }
+  // same line: an arch above. other lines: an S-ribbon through the gap between them
+  function shape(i, j) {
+    const Q = P[i], K = P[j], dx = K.x - Q.x, sx = Q.x + cl(dx * 0.04, -6, 6);
+    if (K.row === Q.row) { const h = cl(10 + Math.abs(dx) * 0.3, 16, Hm); return [sx, Q.top, sx, Q.top - h, K.x, K.top - h, K.x, K.top]; }
+    if (K.row < Q.row) { const m = (Q.top - K.bot) * 0.6; return [sx, Q.top, sx, Q.top - m, K.x, K.bot + m, K.x, K.bot]; }
+    const m = (K.top - Q.bot) * 0.6;
+    return [sx, Q.bot, sx, Q.bot + m, K.x, K.top - m, K.x, K.top];
+  }
+  const point = (x, y) => [x, y, x, y, x, y, x, y];
+  const blend = (from, to, k) => (from && k < 1 ? to.map((v, i) => mix(from[i], v, k)) : to);
+  function draw() {
+    if (!P.length) return;
+    const mw = Math.max(...w, 1e-6), ma = Math.max(...aw, 1e-6), f = (v) => v.toFixed(1), on = cl(r * 3, 0, 1);
+    let below = 0;
+    for (let j = 0; j < n; j++) {
+      const a = w[j] / mw;
+      toks[j].style.setProperty('--a', a.toFixed(3));
+      pEls[j].textContent = Math.round(ps[j]) + '%';
+      segs[j].style.flexGrow = w[j].toFixed(4);
+      segs[j].style.opacity = (0.28 + 0.72 * a).toFixed(3);
+      if (P[j].row > P[q].row) below = Math.max(below, aw[j] / ma);
+      const p = paths[j];
+      // the new query's old ribbon retracts into it; new ribbons grow out of the query
+      const to = j === q ? point(P[q].x, P[q].top) : shape(q, j);
+      G[j] = blend(GF[j] || point(to[0], to[1]), to, kNow);
+      if (aw[j] < 0.003 || r < 0.002) { p.setAttribute('opacity', 0); continue; }
+      const g = G[j].map(f);
+      p.setAttribute('d', `M${g[0]} ${g[1]}C${g[2]} ${g[3]} ${g[4]} ${g[5]} ${g[6]} ${g[7]}`);
+      p.setAttribute('stroke-width', ((0.8 + 7 * aw[j]) * sc).toFixed(2));
+      p.setAttribute('stroke-dasharray', `${r.toFixed(4)} 2`);
+      p.setAttribute('opacity', ((0.14 + 0.86 * Math.pow(aw[j] / ma, 0.75)) * on).toFixed(3));
+    }
+    D = blend(DF, [P[q].x, P[q].top, P[q].x, P[q].bot], kNow);
+    halo.setAttribute('cx', f(D[0])); halo.setAttribute('cy', f(D[1])); halo.setAttribute('opacity', (on * 0.22).toFixed(2));
+    dot.setAttribute('cx', f(D[0])); dot.setAttribute('cy', f(D[1])); dot.setAttribute('opacity', on.toFixed(2));
+    dot2.setAttribute('cx', f(D[2])); dot2.setAttribute('cy', f(D[3])); dot2.setAttribute('opacity', (on * cl(below * 4, 0, 1)).toFixed(2));
+  }
+  function frame(now) {
+    raf = 0;
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1, k = ease(p);
+    kNow = k;
+    for (let j = 0; j < n; j++) { w[j] = mix(wF[j], wT[j], k); aw[j] = mix(awF[j], awT[j], k); ps[j] = mix(pF[j], pT[j], k); }
+    r = mix(rF, 1, k);
+    draw();
+    if (p < 1 && visible) raf = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+
+  function go(nq, nh, d = 720) {
+    for (let j = 0; j < n; j++) GF[j] = G[j] && aw[j] > 0.003 ? G[j].slice() : null;  // faint ribbons just re-form
+    DF = D && r > 0 ? D.slice() : null;
+    q = nq; head = nh;
+    wF = w.slice(); awF = aw.slice(); pF = ps.slice(); rF = r;
+    const sm = softmax(nh, nq);
+    wT = sm; awT = sm.map((v, j) => (j === nq ? 0 : v)); pT = percents(sm);
+    t0 = performance.now(); dur = reduced ? 0 : d; kNow = 0;
+    let top = 0;
+    sm.forEach((v, j) => { if (v > sm[top]) top = j; });
+    rq.textContent = clean(T[nq]);
+    rk.textContent = top === nq ? tr(lang, '자기 자신', 'itself') : clean(T[top]);
+    rk.style.setProperty('--c', col(top));
+    rp.textContent = pT[top] + '%';
+    desc.textContent = HEADS[nh].desc;
+    btns.forEach((b, k) => b.setAttribute('aria-pressed', String(k === nh)));
+    placeThumb();
+    toks.forEach((t, j) => {
+      t.classList.toggle('q', j === nq);
+      t.setAttribute('aria-pressed', String(j === nq));
+      t.setAttribute('aria-label', `${clean(T[j])} ${pT[j]}%`);
+    });
+    [dot, halo, dot2].forEach((c) => c.setAttribute('fill', col(nq)));
+    kick();
+  }
+  const pick = (j) => { lastUser = Date.now(); if (shown && j !== q) go(j, head); };
+
+  // auto-step only when idle, visible, intro done, not hovered and not keyboard-focused
+  sent.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') over = true; });
+  sent.addEventListener('pointerleave', () => { if (over) lastUser = Date.now(); over = false; });
+  function schedule(d) { clearTimeout(timer); if (visible) timer = setTimeout(tick, d); }
+  function tick() {
+    if (!visible) return;
+    const a = document.activeElement, kb = a && st.contains(a) && a.matches(':focus-visible');
+    if (ready && !over && !kb && Date.now() - lastUser >= 6000) go((q + 1) % n, head);
+    schedule(2200);
+  }
+
+  desc.textContent = HEADS[0].desc;
+  btns[0].setAttribute('aria-pressed', 'true');
+  const ro = new ResizeObserver(() => layout());
+  ro.observe(st);
+  toks.forEach((t) => ro.observe(t));
+  btns.forEach((b) => ro.observe(b));
+  onVisible(st, (v) => {
+    visible = v;
+    if (!v) { clearTimeout(timer); if (raf) cancelAnimationFrame(raf); raf = 0; return; }
+    if (shown) { kick(); schedule(2200); return; }
+    shown = true;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      sizeKey = ''; layout();
+      requestAnimationFrame(() => st.classList.add('att-in'));
+      setTimeout(() => { ready = true; go(q, head, 1300); schedule(3600); }, reduced ? 0 : 420 + n * 45);
+    });
+  });
+}
+
 function pen(fig, lang) {
   const v = fig.dataset.variant || 'chess';
   if (v === 'tokens') return tokenizer(fig, lang);
-  const size = { chess: [720, 400], plot: [720, 420], talk: [720, 300] }[v] || [720, 400];
+  const size = { chess: [720, 400], plot: [720, 420], talk: [720, 300], three: [720, 348], company: [720, 370], positions: [720, 280], network: [720, 436], timeline: [720, 720] }[v] || [720, 400];
   const p = penCanvas(fig, size[0], size[1], tr(lang, '펜으로 그린 그림', 'A pen drawing'));
-  ({ chess: penChess, plot: penPlot, talk: penTalk })[v]?.(p, lang);
+  ({ chess: penChess, plot: penPlot, talk: penTalk, three: penThree, company: penCompany, positions: penPositions, network: penNetwork, timeline: penTimeline })[v]?.(p, lang);
 }
 
-export const illustrations = { field, dots, unbundle, diagram, codex, tokens, line, topology, leverage, deploy, pen };
+export const illustrations = { field, dots, unbundle, diagram, codex, tokens, line, topology, leverage, deploy, pen, attention };
