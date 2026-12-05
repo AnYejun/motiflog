@@ -885,3 +885,17 @@ body::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top
 [data-accent="hello"] { --dot-a: #6b8cf0; --dot-b: #f2665a; }
 [data-accent="hello"] .pn-blue { fill: #6b8cf0; color: #6b8cf0; } [data-accent="hello"] .pn-red { fill: #f2665a; color: #f2665a; }
 [data-accent="hello"] .pn-swap .pn-note { fill: #f5c932; color: #f5c932; }
+
+/* wordmark: the same lowercase monoline script as the Motiflog hero */
+.brand .mark { display: none; }
+.brand span { text-transform: lowercase; font-size: 1em; text-shadow: .5px 0 currentColor, -.5px 0 currentColor, 0 .5px currentColor, 0 -.5px currentColor, .35px .35px currentColor, -.35px .35px currentColor, .35px -.35px currentColor, -.35px -.35px currentColor; }
+.brand { font-size: 24px; padding-bottom: 4px; }
+
+/* tokenizer */
+.pn-tk { font-size: 22px; }
+:lang(ko) .pn-tk { font-size: 27px; }
+.pn-tk-input { display: flex; align-items: center; gap: 12px; max-width: 520px; margin: 8px auto 0; padding: 0 4px 8px; border-bottom: 2px solid rgba(255,255,255,.14); transition: border-color .25s; }
+.pn-tk-input:focus-within { border-bottom-color: rgba(255,255,255,.4); }
+.pn-tk-input input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--fg); font: 400 18px var(--hand); }
+:lang(ko) .pn-tk-input input { font-size: 22px; }
+.pn-tk-input span { font: 500 11px "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #5f5f5c; }

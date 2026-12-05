@@ -289,3 +289,8 @@ svg.chev { width: 11px; height: 11px; flex: none; transition: transform .35s var
 .lx-env div, .lx-env .k { border: 0 !important; background: none !important; padding: 6px 0; }
 .lx-env div:not(.k) { border-bottom: 1px solid rgba(255,255,255,.07) !important; }
 .lx-show-art { -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
+
+/* wordmark never clipped; MIT as a quiet mark */
+.lx-script { padding: .05em .35em .3em; margin-bottom: -.3em; }
+@keyframes lx-write { from { clip-path: inset(-40% 100% -60% -10%); } to { clip-path: inset(-40% -10% -60% -10%); } }
+.lx-mit { margin: 120px 0 0; font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .24em; color: #5f5f5c; }
