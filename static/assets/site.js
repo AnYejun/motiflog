@@ -100,3 +100,14 @@ if (toc) {
   };
   addEventListener('scroll', mark, { passive: true }); mark();
 }
+
+// tabs: [data-tabs] > [role=tablist] buttons ↔ [role=tabpanel] panes (all stay mounted, stacked)
+document.querySelectorAll('[data-tabs]').forEach((box) => {
+  const tabs = [...box.querySelectorAll('[role=tab]')], panes = [...box.querySelectorAll('[role=tabpanel]')];
+  const pick = (k) => {
+    tabs.forEach((t, i) => t.setAttribute('aria-selected', i === k));
+    panes.forEach((p, i) => { p.classList.toggle('on', i === k); p.inert = i !== k; });
+  };
+  tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+  pick(0);
+});

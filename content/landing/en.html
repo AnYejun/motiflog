@@ -1,116 +1,172 @@
 <section class="lx-hero">
   <div class="lx-hero-art" data-illus="dots" data-variant="surface"></div>
-  <div class="wrap lx-hero-in">
-    <p class="kicker"><i class="sq">{{motiflog}}</i>Motiflog · static blog engine</p>
-    <h1 class="lx-h1"><span class="hl">A static blog engine</span><br><span class="hl">for illustrations that move.</span></h1>
-    <p class="lx-sub"><span class="hl">Drop an interactive figure in with one line of HTML, deploy to GitHub Pages. Zero dependencies, Korean · English.</span></p>
-    <div class="lx-actions">
-      <a class="btn dark" href="{{cta}}">Use this template{{chev}}</a>
-      <a class="btn gray" href="{{github}}">{{gh}}GitHub</a>
-    </div>
-    <a class="lx-new" href="{{base}}/guide/"><b>NEW</b><span>Guide — template to deploy in 7 steps</span>{{chev}}</a>
+  <a class="lx-pill" href="{{base}}/guide/"><b>NEW</b><span>Guide — template to deploy in 7 steps</span>{{chev}}</a>
+  <h1 class="lx-h1">A blog engine for <em>illustrations that move.</em></h1>
+  <p class="lx-sub">Drop an interactive figure into any post with one line of HTML. Build to static files, publish on GitHub Pages. No dependencies, no framework.</p>
+  <div class="lx-actions">
+    <a class="btn dark" href="{{cta}}">Use this template{{chev}}</a>
+    <a class="btn gray" href="{{base}}/guide/">Read the guide</a>
   </div>
-</section>
+  <p class="lx-cmd"><i>$</i>node build.mjs <span>→ dist/</span></p>
 
-<div class="wrap">
-  <dl class="lx-spec">
-    <div><dt>runtime</dt><dd>Node ≥ 18</dd></div>
-    <div><dt>dependencies</dt><dd>0</dd></div>
-    <div><dt>output</dt><dd>static HTML</dd></div>
-    <div><dt>hosting</dt><dd>GitHub Pages</dd></div>
-    <div><dt>i18n</dt><dd>ko · en</dd></div>
-    <div><dt>license</dt><dd>MIT</dd></div>
+  <div class="lx-frame-wrap">
+    <div class="lx-frame">
+      <div class="lx-chrome">
+        <span class="lx-dots"><i></i><i></i><i></i></span>
+        <span class="lx-url"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5.5" width="8" height="5.5" rx="1.5"/><path d="M4 5.5V4a2 2 0 0 1 4 0v1.5"/></svg>yourname.github.io/blog/en/blog/which-jobs-survive/</span>
+      </div>
+      <article class="lx-page">
+        <p class="lx-page-meta"><b>Essay</b> · Dec 5, 2026</p>
+        <h3>Which jobs will survive the age of AI?</h3>
+        <p>AI doesn’t delete jobs whole. It unties the bundle and takes a strand with every step it climbs.</p>
+        <figure class="illus" data-illus="unbundle"></figure>
+      </article>
+      <div class="lx-frame-fade"></div>
+    </div>
+  </div>
+
+  <dl class="lx-stats">
+    <div><dt>runtime dependencies</dt><dd>0</dd></div>
+    <div><dt>line of HTML per figure</dt><dd>1</dd></div>
+    <div><dt>from push to live</dt><dd>~60<small>s</small></dd></div>
+    <div><dt>languages from one config</dt><dd>2</dd></div>
+    <div><dt>open source license</dt><dd>MIT</dd></div>
   </dl>
-</div>
+</section>
 
-<section class="wrap section" id="illustrations">
-  <div class="sec-head"><div><p class="kicker"><i class="sq">{{feed}}</i>01 · Illustrations</p><h2 class="sec-title">One function per figure, one tag per post.</h2></div></div>
-  <div class="lx-rows">
-    <div class="lx-row" data-rv>
-      <div class="lx-copy"><code class="lx-tag">data-illus="tokens"</code><h3>Tokenizer</h3><p>Splits a sentence into token blocks and draws attention arcs between them.</p></div>
-      <figure class="illus" data-illus="tokens"></figure>
+<section class="lx-sec" id="illustrations">
+  <header class="lx-head">
+    <p class="lx-eyebrow"><span>01</span>Illustrations</p>
+    <h2>One function per figure. <em>One tag per post.</em></h2>
+    <p>Every figure is a small JavaScript function. It pauses off-screen and respects reduced motion.</p>
+  </header>
+  <div class="lx-tabs" data-tabs>
+    <div class="lx-tablist" role="tablist">
+      <button role="tab" aria-selected="true">Tokenizer</button>
+      <button role="tab" aria-selected="false">Bézier curve</button>
+      <button role="tab" aria-selected="false">Topology</button>
+      <button role="tab" aria-selected="false">Deploy</button>
     </div>
-    <div class="lx-row" data-rv>
-      <div class="lx-copy"><code class="lx-tag">data-illus="line"</code><h3>Bézier curve</h3><p>Drag four control points; the curve and its code update together.</p></div>
-      <figure class="illus" data-illus="line"></figure>
-    </div>
-    <div class="lx-row" data-rv>
-      <div class="lx-copy"><code class="lx-tag">data-illus="topology"</code><h3>Topology</h3><p>1:1 · 1:N · N:1 graphs. Nodes re-settle with spring physics.</p></div>
-      <figure class="illus" data-illus="topology"></figure>
+    <div class="lx-panes lx-card">
+      <div class="lx-pane on" role="tabpanel">
+        <div class="lx-pane-copy"><h3>Tokenizer</h3><p>Type a sentence. It splits into token blocks and draws the attention arcs between them.</p>
+<pre class="lx-snip"><span class="t">&lt;figure</span> <span class="a">class</span>=<span class="s">"illus"</span>
+  <span class="a">data-illus</span>=<span class="s">"tokens"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
+        <figure class="illus" data-illus="tokens"></figure>
+      </div>
+      <div class="lx-pane" role="tabpanel">
+        <div class="lx-pane-copy"><h3>Bézier curve</h3><p>Drag the four control points. The curve and the code that draws it update together.</p>
+<pre class="lx-snip"><span class="t">&lt;figure</span> <span class="a">class</span>=<span class="s">"illus"</span>
+  <span class="a">data-illus</span>=<span class="s">"line"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
+        <figure class="illus" data-illus="line"></figure>
+      </div>
+      <div class="lx-pane" role="tabpanel">
+        <div class="lx-pane-copy"><h3>Topology</h3><p>1:1, 1:N and N:1 graphs. Nodes settle into place with spring physics.</p>
+<pre class="lx-snip"><span class="t">&lt;figure</span> <span class="a">class</span>=<span class="s">"illus"</span>
+  <span class="a">data-illus</span>=<span class="s">"topology"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
+        <figure class="illus" data-illus="topology"></figure>
+      </div>
+      <div class="lx-pane" role="tabpanel">
+        <div class="lx-pane-copy"><h3>Deploy</h3><p>Type a username and press deploy. The address your blog will live at is drawn step by step.</p>
+<pre class="lx-snip"><span class="t">&lt;figure</span> <span class="a">class</span>=<span class="s">"illus"</span>
+  <span class="a">data-illus</span>=<span class="s">"deploy"</span><span class="t">&gt;&lt;/figure&gt;</span></pre></div>
+        <figure class="illus" data-illus="deploy"></figure>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="wrap section" id="deploy">
-  <div class="sec-head"><div><p class="kicker"><i class="sq">{{feed}}</i>02 · Deploy</p><h2 class="sec-title">Template → Pages → Actions.</h2></div><a class="btn outline" href="{{base}}/guide/">Guide{{chev}}</a></div>
-  <div class="lx-cells three">
-    <div class="lx-cell" data-rv><span class="n">01</span><h4>Use this template</h4><p>Copy the repo. Blog name and author are filled in from <code>owner/repo</code>.</p></div>
-    <div class="lx-cell" data-rv="1"><span class="n">02</span><h4>Pages · Source</h4><p><kbd>Settings</kbd> → <kbd>Pages</kbd> → <kbd>GitHub Actions</kbd>.</p></div>
-    <div class="lx-cell" data-rv="2"><span class="n">03</span><h4>Run workflow</h4><p><code>build.mjs</code> writes <code>dist/</code> and publishes it to Pages. About a minute.</p></div>
+<section class="lx-sec" id="spec">
+  <header class="lx-head">
+    <p class="lx-eyebrow"><span>02</span>Built in</p>
+    <h2>Everything a reading blog needs. <em>Nothing it doesn’t.</em></h2>
+  </header>
+  <div class="lx-bento">
+    <div class="lx-b w4 lx-card">
+      <div class="lx-viz lx-math">$$V_i = C_i \times L_i \times Q_i$$</div>
+      <h4>Math, typeset</h4><p>Write LaTeX between <code>$$ … $$</code> or <code>\( … \)</code>. KaTeX loads only on pages that use it.</p>
+    </div>
+    <div class="lx-b lx-card">
+      <div class="lx-viz"><div class="lx-env"><div class="k">GITHUB_REPOSITORY</div><div><span>name</span><span>blog</span></div><div><span>base</span><span>/blog</span></div></div></div>
+      <h4>Zero-config</h4><p>Name, address and base path come from the repository.</p>
+    </div>
+    <div class="lx-b lx-card">
+      <div class="lx-viz lx-chips"><span class="lx-chip">/ko/</span><span class="lx-chip on">/en/</span></div>
+      <h4>Korean · English</h4><p>A URL per language, browser detection, a remembered choice.</p>
+    </div>
+    <div class="lx-b lx-card">
+      <div class="lx-viz"><ol class="lx-toc"><li><b>01</b>The question</li><li class="on"><b>02</b>The stairs</li><li><b>03</b>A bundle</li></ol></div>
+      <h4>Table of contents</h4><p>Numbered sections and a sticky contents list that follows you.</p>
+    </div>
+    <div class="lx-b lx-card">
+      <div class="lx-viz"><div class="lx-motion"><i></i><i></i><i></i></div></div>
+      <h4>Quiet motion</h4><p>Figures stop off-screen and honour <code>prefers-reduced-motion</code>.</p>
+    </div>
+    <div class="lx-b w3 lx-card">
+      <div class="lx-viz lx-chips"><span class="lx-chip"><i style="background:#4d74ff"></i>color</span><span class="lx-chip"><i style="background:#eef0f3"></i>mono</span></div>
+      <h4>Dark by default</h4><p>One black theme, tuned for long reading. Pick blue and red accents or pure monochrome with <code>"accent"</code>.</p>
+    </div>
+    <div class="lx-b w3 lx-card">
+      <div class="lx-viz"><pre class="lx-ext"><span class="t">// static/assets/illus.js</span>
+<span class="a">function</span> orbit(el, lang) {
+  <span class="t">// draw anything</span>
+}
+illustrations.<span class="s">orbit</span> = orbit;</pre></div>
+      <h4>Your own figures</h4><p>Register a function, then use <code>data-illus="orbit"</code>. A <code>Spring</code> helper is included.</p>
+    </div>
   </div>
-  <figure class="illus lx-wide" data-illus="deploy" data-rv></figure>
 </section>
 
-<section class="wrap section" id="write">
-  <div class="sec-head"><div><p class="kicker"><i class="sq">{{feed}}</i>03 · Authoring</p><h2 class="sec-title">One post = one folder.</h2></div></div>
-  <div class="lx-code" data-rv>
-    <div class="lx-editor">
-      <div class="lx-bar"><span>content/posts/hello/en.html</span><span>html</span></div>
-<pre><span class="t">&lt;p&gt;</span>Old books are called codices.<span class="t">&lt;/p&gt;</span>
-
-<span class="mk"><span class="t">&lt;figure</span> <span class="a">class</span>="illus" <span class="a">data-illus</span>="codex"<span class="t">&gt;</span></span>
-<span class="mk">  <span class="t">&lt;figcaption&gt;</span>Drag the page.<span class="t">&lt;/figcaption&gt;</span></span>
-<span class="mk"><span class="t">&lt;/figure&gt;</span></span>
-
-<span class="t">&lt;h2&gt;</span>Why pictures that move<span class="t">&lt;/h2&gt;</span></pre>
+<section class="lx-sec" id="write">
+  <header class="lx-head">
+    <p class="lx-eyebrow"><span>03</span>Authoring</p>
+    <h2>One post is one folder. <em>Write HTML, see it move.</em></h2>
+  </header>
+  <div class="lx-code">
+    <div class="lx-editor lx-card">
+      <div class="lx-bar"><span class="lx-dots"><i></i><i></i><i></i></span><b>en.html</b><span>meta.json</span><span>ko.html</span></div>
+<pre><span class="l"><span class="t">&lt;p&gt;</span>Old books are called codices.<span class="t">&lt;/p&gt;</span></span><span class="l"> </span><span class="l mk"><span class="t">&lt;figure</span> <span class="a">class</span>=<span class="s">"illus"</span> <span class="a">data-illus</span>=<span class="s">"codex"</span><span class="t">&gt;</span></span><span class="l mk">  <span class="t">&lt;figcaption&gt;</span>Drag the page.<span class="t">&lt;/figcaption&gt;</span></span><span class="l mk"><span class="t">&lt;/figure&gt;</span></span><span class="l"> </span><span class="l"><span class="t">&lt;h2&gt;</span>Why pictures that move<span class="t">&lt;/h2&gt;</span></span><span class="l"><span class="t">&lt;p&gt;</span>A figure you can touch …<span class="t">&lt;/p&gt;</span></span></pre>
       <div class="lx-tree"><code>content/posts/hello/</code><span>meta.json · ko.html · en.html</span></div>
     </div>
-    <figure class="illus" data-illus="codex"></figure>
+    <figure class="illus lx-card" data-illus="codex"></figure>
   </div>
 </section>
 
-<section class="wrap section" id="spec">
-  <div class="sec-head"><div><p class="kicker"><i class="sq">{{feed}}</i>04 · Spec</p><h2 class="sec-title">Included.</h2></div></div>
-  <div class="lx-cells">
-    <div class="lx-cell" data-rv><span class="n">i18n</span><h4>Korean · English</h4><p>Per-language URLs (<code>/ko/</code>, <code>/en/</code>), browser detection, remembered choice.</p></div>
-    <div class="lx-cell" data-rv="1"><span class="n">theme</span><h4>Light · Dark</h4><p>Figures recompute their colors on the <code>themechange</code> event.</p></div>
-    <div class="lx-cell" data-rv="2"><span class="n">accent</span><h4>color · mono</h4><p>One <code>"accent"</code> line: blue/red highlights or pure monochrome.</p></div>
-    <div class="lx-cell" data-rv><span class="n">config</span><h4>Zero-config</h4><p>Name, URL and base path set from <code>GITHUB_REPOSITORY</code>.</p></div>
-    <div class="lx-cell" data-rv="1"><span class="n">motion</span><h4>Reduced motion</h4><p>Rendering pauses off-screen; <code>prefers-reduced-motion</code> respected.</p></div>
-    <div class="lx-cell" data-rv="2"><span class="n">extend</span><h4>Custom illustration</h4><p>Register <code>(el, lang) =&gt; {}</code> in <code>illus.js</code>. <code>Spring</code> helper included.</p></div>
-  </div>
+<section class="lx-sec" id="showcase">
+  <header class="lx-head">
+    <p class="lx-eyebrow"><span>04</span>Showcase</p>
+    <h2>Built with Motiflog.</h2>
+  </header>
+  <a class="lx-show lx-card" href="https://anyejun.github.io/codexofanyed/en/">
+    <div class="lx-show-body">
+      <p class="lx-show-meta"><b>codexofanyed</b>·<span>anyejun.github.io</span></p>
+      <h3>Work and value in the age of AI, written with graphs that move.</h3>
+      <p>A timeline you can scrub, diagrams drawn in line, and equations set in LaTeX.</p>
+      <span class="btn light sm">Visit blog{{chev}}</span>
+    </div>
+    <div class="lx-show-art" data-illus="dots" data-variant="rings" data-dark></div>
+  </a>
 </section>
 
-<section class="wrap section" id="showcase">
-  <div class="sec-head"><div><p class="kicker"><i class="sq">{{feed}}</i>05 · Showcase</p><h2 class="sec-title">Built with Motiflog.</h2></div></div>
-  <div class="board">
-    <a class="pcard feat" href="https://anyejun.github.io/codexofanyed/en/">
-      <div class="pcard-art" data-illus="dots" data-variant="rings" data-dark></div>
-      <div class="pcard-body">
-        <p class="pmeta"><span>codexofanyed</span><span>anyejun.github.io</span></p>
-        <h3><span class="hl">Thinking, illustrated. Work and value in the age of AI, written with graphs that move.</span></h3>
-        <span class="btn light">Visit blog{{chev}}</span>
-      </div>
-    </a>
-  </div>
-</section>
-
-<section class="wrap section" id="faq">
-  <div class="sec-head"><div><p class="kicker"><i class="sq">{{feed}}</i>06 · FAQ</p><h2 class="sec-title">Questions.</h2></div></div>
-  <div class="lx-faq" data-rv>
-    <details><summary>Cost<i></i></summary><p>GitHub Pages and Actions are free for public repositories. Motiflog is MIT licensed.</p></details>
-    <details><summary>No code required?<i></i></summary><p>Yes. Writing is adding and editing files in GitHub's web editor.</p></details>
-    <details><summary>Single language<i></i></summary><p>Delete the unused language from <code>langs</code> in <code>site.config.json</code>. Adding one works the same way.</p></details>
-    <details><summary>Custom domain<i></i></summary><p>Settings → Pages → Custom domain. Actions sets the build path (<code>BASE</code>) for you.</p></details>
-    <details><summary>New illustrations<i></i></summary><p>Register a function in <code>illustrations</code> in <code>static/assets/illus.js</code>, then use <code>data-illus="name"</code>.</p></details>
+<section class="lx-sec" id="faq">
+  <header class="lx-head">
+    <p class="lx-eyebrow"><span>05</span>FAQ</p>
+    <h2>Questions.</h2>
+  </header>
+  <div class="lx-faq">
+    <details class="lx-card"><summary>What does it cost?<i></i></summary><p>Nothing. GitHub Pages and Actions are free for public repositories, and Motiflog is MIT licensed.</p></details>
+    <details class="lx-card"><summary>Do I need to write code?<i></i></summary><p>No. Writing a post is adding a folder with an HTML file, which you can do in GitHub’s web editor.</p></details>
+    <details class="lx-card"><summary>Can I use one language only?<i></i></summary><p>Yes. Delete the language you don’t need from <code>langs</code> in <code>site.config.json</code>. Adding one works the same way.</p></details>
+    <details class="lx-card"><summary>Custom domain?<i></i></summary><p>Settings → Pages → Custom domain. The build path (<code>BASE</code>) is set by Actions for you.</p></details>
+    <details class="lx-card"><summary>How do I add a new illustration?<i></i></summary><p>Register a function in <code>illustrations</code> in <code>static/assets/illus.js</code>, then use <code>data-illus="name"</code> in a post.</p></details>
   </div>
 </section>
 
 <section class="lx-cta">
-  <div class="lx-cta-art" data-illus="dots" data-variant="wave" data-dark></div>
-  <div class="wrap lx-cta-in">
-    <p class="kicker"><i class="sq">{{motiflog}}</i>Get started</p>
-    <h2 class="lx-h2"><span class="hl">From template to first deploy,</span><br><span class="hl">about five minutes.</span></h2>
-    <div class="lx-actions"><a class="btn light" href="{{cta}}">Use this template{{chev}}</a><a class="btn outline" href="{{base}}/guide/">Read the guide{{chev}}</a></div>
+  <div class="lx-cta-in">
+    <div class="lx-cta-art" data-illus="dots" data-variant="wave" data-dark></div>
+    <h2 class="lx-h2">From template to first post in five minutes.</h2>
+    <p>Copy the repository, turn on Pages, and write.</p>
+    <div class="lx-actions"><a class="btn light" href="{{cta}}">Use this template{{chev}}</a><a class="btn outline" href="{{github}}">{{gh}}Star on GitHub</a></div>
   </div>
 </section>
