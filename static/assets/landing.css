@@ -294,3 +294,6 @@ svg.chev { width: 11px; height: 11px; flex: none; transition: transform .35s var
 .lx-script { padding: .05em .35em .3em; margin-bottom: -.3em; }
 @keyframes lx-write { from { clip-path: inset(-40% 100% -60% -10%); } to { clip-path: inset(-40% -10% -60% -10%); } }
 .lx-mit { margin: 120px 0 0; font: 500 12px/1 "JetBrains Mono", monospace; letter-spacing: .24em; color: #5f5f5c; }
+/* room for the descender of the g: the GitHub link sits below it, never under it */
+.lx-script { margin-bottom: 0; padding-bottom: .42em; line-height: 1.15; }
+.lx-gh { margin-top: 8px; }
