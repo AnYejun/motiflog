@@ -828,18 +828,22 @@ body::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top
 .site-footer { border-top-color: var(--hair); }
 
 /* ================================================================== */
-/* sketch figures — picture-book ink, LaTeX-paper type                 */
+/* pen figures — fountain-pen ink, type set like a paper               */
 /* ================================================================== */
-.illus .stage.sk { padding: 0; }
-.sk-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: default; user-select: none; -webkit-user-select: none; }
-.sk-math { font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", "Times New Roman", serif; font-size: 19px; fill: var(--fg); }
-.sk-math .i { font-family: KaTeX_Math, "Latin Modern Math", "CMU Serif", "Times New Roman", serif; font-style: italic; }
-.sk-num { font-family: KaTeX_Main, "Latin Modern Roman", "CMU Serif", "Times New Roman", serif; font-size: 14px; fill: #8a9099; }
-.sk-hand { font-family: Gaegu, "Comic Sans MS", cursive; font-size: 22px; font-weight: 700; fill: var(--fg); }
-.sk-c { text-anchor: middle; }
-.sk-dim { fill: #8a9099; font-weight: 400; }
-.sk-big { font-size: 24px; }
-.sk-blue { fill: #8aa3ff; } .sk-red { fill: #ff8a7f; } .sk-yellow { fill: #ffd66b; }
+.illus .stage.pen { padding: 0; }
+.pen-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.pn-math { font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif; font-size: 19px; fill: #f3f0e8; }
+.pn-math .i { font-family: KaTeX_Math, "Latin Modern Math", "Times New Roman", serif; font-style: italic; }
+.pn-num { font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif; font-size: 13.5px; fill: #8a8f96; }
+.pn-label { font-family: KaTeX_Main, "Iowan Old Style", Palatino, "Nanum Myeongjo", serif; font-size: 17px; font-style: italic; fill: #f3f0e8; letter-spacing: .01em; }
+.pn-note { font-family: KaTeX_Main, "Iowan Old Style", Palatino, "Nanum Myeongjo", serif; font-size: 15px; font-style: italic; fill: #a7abb1; }
+:lang(ko) .pn-label, :lang(ko) .pn-note { font-family: "Nanum Myeongjo", serif; font-style: normal; }
+.pn-c { text-anchor: middle; }
+.pn-sm { font-size: 15px; }
+.pn-big { font-size: 24px; }
+.pn-faint { fill: #6b7077; transition: opacity .4s; }
+.pn-blue { fill: #7f98ff; } .pn-red { fill: #ff7d6e; }
+.pn-swap { transition: opacity .5s; }
 
 /* captions numbered like a paper */
 .prose { counter-reset: fig; }
