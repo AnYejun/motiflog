@@ -115,7 +115,6 @@ function headerLink(lang) {
 }
 
 // LaTeX: $$…$$ for display, \(…\) inline — rendered by KaTeX, loaded only on pages that use it
-const HAND = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&display=swap">`;
 const KATEX = `
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -145,8 +144,8 @@ ${alt}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${url('/assets/style.css')}">${head}${/\$\$|\\\(|data-illus="(leverage|pen)"/.test(body) ? KATEX : ''}${/data-illus="pen"/.test(body) ? HAND : ''}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Playwrite+US+Trad:wght@100..400&family=Gamja+Flower&display=swap">
+<link rel="stylesheet" href="${url('/assets/style.css')}">${head}${/\$\$|\\\(|data-illus="(leverage|pen)"/.test(body) ? KATEX : ''}
 </head>
 <body class="${bodyClass}">
 <header class="site-header">

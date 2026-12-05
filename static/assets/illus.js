@@ -988,7 +988,14 @@ function diagram(fig, lang) {
 /*   a nib that swells and thins with direction, strokes that write    */
 /*   themselves on, and serif labels set like a paper.                 */
 /* ------------------------------------------------------------------ */
-const PEN = { ink: '#f3f0e8', blue: '#7f98ff', red: '#ff7d6e', dim: 'rgba(243,240,232,.38)' };
+// palette by "accent": color (blue/red), mono (ink + grey), hello (ink chrome, the warm rainbow of Apple's "hello")
+const ACCENT = document.documentElement.dataset.accent;
+const HELLO = { blue: '#6b8cf0', red: '#f2665a', yellow: '#f5c932', green: '#3fae6a', purple: '#8a6fd6', teal: '#1f9bb0', orange: '#f28a2e', sky: '#6fb6e6' };
+const PEN = {
+  ink: '#f2f2f0', dim: 'rgba(242,242,240,.36)', ...HELLO,
+  ...(ACCENT === 'mono' ? { blue: '#f2f2f0', red: '#9b9b97' } : ACCENT === 'hello' ? {} : { blue: '#7f98ff', red: '#ff7d6e' }),
+};
+PEN.hue = ACCENT === 'mono' ? ['#f2f2f0'] : [PEN.teal, PEN.green, PEN.yellow, PEN.orange, PEN.red, PEN.purple, PEN.blue, PEN.sky];
 let penN = 0;
 const f1 = (n) => Math.round(n * 10) / 10;
 function penSmooth(p) {
@@ -1001,18 +1008,22 @@ function penSmooth(p) {
   return d;
 }
 // outline of a nib stroke along points: wide across the nib angle, thin along it, tapered ends
-function nib(pts, w = 2.6, thin = 0.35, ang = -0.7) {
+// outline of a monoline stroke along points — one even width and round ends, like a drawing
+// made with Apple Pencil. (thin/ang are accepted for compatibility and ignored.)
+function nib(pts, w = 2.6) {
   const n = pts.length;
   if (n < 2) return '';
-  const L = [], R = [];
+  const hw = (w * 1.25) / 2, L = [], R = [], T = [];
   for (let i = 0; i < n; i++) {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
     let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
-    const k = i / (n - 1), taper = Math.pow(Math.min(1, k * 7, (1 - k) * 7), 0.7) * 0.8 + 0.2;
-    const hw = (w * (thin + (1 - thin) * Math.abs(Math.sin(Math.atan2(ty, tx) - ang))) * taper) / 2;
+    T.push([tx, ty]);
     L.push([pts[i][0] - ty * hw, pts[i][1] + tx * hw]); R.push([pts[i][0] + ty * hw, pts[i][1] - tx * hw]);
   }
-  return penSmooth(L) + 'L' + penSmooth(R.reverse()).slice(1) + 'Z';
+  const k = hw * 1.33, cap = (p, q, t) => `C${f1(p[0] + t[0] * k)} ${f1(p[1] + t[1] * k)} ${f1(q[0] + t[0] * k)} ${f1(q[1] + t[1] * k)} ${f1(q[0])} ${f1(q[1])}`;
+  const tail = (d) => d.slice(d.search(/[CL]/));
+  const e = T[n - 1], s0 = T[0].map((v) => -v);
+  return penSmooth(L) + cap(L[n - 1], R[n - 1], e) + tail(penSmooth(R.slice().reverse())) + cap(R[0], L[0], s0) + 'Z';
 }
 function penCanvas(fig, w, h, label) {
   const st = stage(fig);
@@ -1022,8 +1033,9 @@ function penCanvas(fig, w, h, label) {
   const defs = svgEl('defs', {}, svg);
   const probe = svgEl('path', { fill: 'none', stroke: 'none' }, defs);
   for (const [k, c] of Object.entries(PEN)) {
-    const pt = svgEl('pattern', { id: `${id}h${k}`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' }, defs);
-    svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: c, 'stroke-width': 0.8 }, pt);
+    if (typeof c !== 'string') continue;
+    const pt = svgEl('pattern', { id: `${id}h${k}`, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-45)' }, defs);
+    svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: c, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, pt);
   }
   const g = svgEl('g', {}, svg);
   const pen = { st, svg, defs, g, id, strokes: [], visible: false, hatch: (k) => `url(#${id}h${k})` };
@@ -1042,7 +1054,7 @@ function penCanvas(fig, w, h, label) {
     const { pts, len } = pen.sample(d);
     const w = o.w ?? 2.6, mid = `${id}m${pen.strokes.length}`;
     const mask = svgEl('mask', { id: mid, maskUnits: 'userSpaceOnUse', x: -50, y: -50, width: 9999, height: 9999 }, defs);
-    const m = svgEl('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': w + 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': `${len + 2} ${len + 2}`, 'stroke-dashoffset': len + 2 }, mask);
+    const m = svgEl('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': w * 1.25 + 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': `${len + 2} ${len + 2}`, 'stroke-dashoffset': len + 2 }, mask);
     const el = svgEl('path', { d: nib(pts, w, o.thin ?? 0.35), fill: o.color || PEN.ink, mask: `url(#${mid})`, class: o.cls || '' }, o.parent || g);
     el.style.visibility = 'hidden';
     const s = { el, m, len, dur: o.dur ?? Math.max(0.18, len / (o.speed || 760)), at: o.at, done: false };
@@ -1097,7 +1109,7 @@ function penChess(pen, lang) {
   // spotlight wash behind the player
   pen.after(svgEl('ellipse', { cx: 196, cy: 168, rx: 92, ry: 92, fill: 'url(#' + pen.id + 'glow)' }, g), 0);
   const grd = svgEl('radialGradient', { id: pen.id + 'glow' }, pen.defs);
-  svgEl('stop', { offset: 0, 'stop-color': PEN.blue, 'stop-opacity': 0.22 }, grd); svgEl('stop', { offset: 1, 'stop-color': PEN.blue, 'stop-opacity': 0 }, grd);
+  svgEl('stop', { offset: 0, 'stop-color': PEN.yellow, 'stop-opacity': PEN.blue === PEN.ink ? 0 : 0.12 }, grd); svgEl('stop', { offset: 1, 'stop-color': PEN.blue, 'stop-opacity': 0 }, grd);
   // board in perspective
   const P = (u, v) => [lerp(lerp(262, 300, v), lerp(458, 420, v), u), lerp(296, 236, v)];
   const q = (u, v) => P(u, v).map(f1).join(' ');
@@ -1116,17 +1128,17 @@ function penChess(pen, lang) {
     pen.stroke(`M${x - 16 * s} ${y}L${x + 16 * s} ${y}M${x - 14 * s} ${y}C${x - 14 * s} ${y - 10 * s} ${x - 6 * s} ${y - 14 * s} ${x - 6 * s} ${y - 34 * s}L${x - 12 * s} ${y - 40 * s}L${x + 12 * s} ${y - 40 * s}L${x + 6 * s} ${y - 34 * s}C${x + 6 * s} ${y - 14 * s} ${x + 14 * s} ${y - 10 * s} ${x + 14 * s} ${y}M${x - 10 * s} ${y - 40 * s}C${x - 14 * s} ${y - 52 * s} ${x - 4 * s} ${y - 56 * s} ${x} ${y - 50 * s}C${x + 4 * s} ${y - 56 * s} ${x + 14 * s} ${y - 52 * s} ${x + 10 * s} ${y - 40 * s}`, { w: 2.2, color: c });
     pen.stroke(`M${x} ${y - 52 * s}L${x} ${y - 66 * s}M${x - 6 * s} ${y - 60 * s}L${x + 6 * s} ${y - 60 * s}`, { w: 2, color: c });
   };
-  pawn(316, 272, 1.1, PEN.ink);
-  king(404, 266, 1.05, PEN.ink);
+  pawn(316, 272, 1.1, PEN.red);
+  king(404, 266, 1.05, PEN.teal);
   // the player and the engine
-  penBust(pen, 196, 164, 22);
-  pen.stroke('M540 140h44a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10h-44a10 10 0 0 1-10-10v-44a10 10 0 0 1 10-10z', { w: 2.4 });
-  pen.stroke('M546 128v12M562 128v12M578 128v12M546 204v12M562 204v12M578 204v12M518 156h12M518 172h12M518 188h12M594 156h12M594 172h12M594 188h12', { w: 1.4, thin: 0.6, speed: 1400 });
+  penBust(pen, 196, 164, 22, { color: PEN.yellow });
+  pen.stroke('M540 140h44a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10h-44a10 10 0 0 1-10-10v-44a10 10 0 0 1 10-10z', { w: 2.4, color: PEN.dim });
+  pen.stroke('M546 128v12M562 128v12M578 128v12M546 204v12M562 204v12M578 204v12M518 156h12M518 172h12M518 188h12M594 156h12M594 172h12M594 188h12', { w: 1.4, thin: 0.6, speed: 1400, color: PEN.dim });
   pen.after(penMath(g, 562, 178, 'AI', { 'text-anchor': 'middle', class: 'pn-math pn-sm' }));
   // the audience, and where they look
   const crowd = [[64, 338], [112, 330], [160, 338], [208, 332], [256, 340]];
-  crowd.forEach(([x, y]) => penBust(pen, x, y, 11, { w: 1.8 }));
-  crowd.forEach(([x, y]) => pen.stroke(`M${x + 4} ${y - 12}Q${(x + 196) / 2 + 10} ${(y + 164) / 2 + 20} ${193} ${190}`, { w: 1, thin: 0.8, color: PEN.blue, speed: 700, cls: 'pn-gaze' }));
+  crowd.forEach(([x, y], i) => penBust(pen, x, y, 11, { w: 1.8, color: PEN.hue[i % PEN.hue.length] }));
+  crowd.forEach(([x, y], i) => pen.stroke(`M${x + 4} ${y - 12}Q${(x + 196) / 2 + 10} ${(y + 164) / 2 + 20} ${193} ${190}`, { w: 1, thin: 0.8, color: PEN.hue[i % PEN.hue.length], speed: 700, cls: 'pn-gaze' }));
   // labels
   pen.after(penText(g, 196, 104, tr(lang, '사람', 'the player'), 'pn-label pn-c'));
   pen.after(penText(g, 562, 104, tr(lang, '엔진', 'the engine'), 'pn-label pn-c'));
@@ -1156,16 +1168,16 @@ function penPlot(pen, lang) {
   const pts = (f, a, b) => { const o = []; for (let y = a; y <= b + 1e-6; y += 0.0625) o.push([px(y), py(f(y))]); return o; };
   pen.after(svgEl('path', { d: penSmooth(pts(fA, A0, A1)), fill: 'none', stroke: PEN.blue, 'stroke-width': 1, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round', opacity: 0.6 }, g));
   pen.after(svgEl('path', { d: penSmooth(pts(fH, A0, A1)), fill: 'none', stroke: PEN.red, 'stroke-width': 1, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round', opacity: 0.6 }, g));
-  const zone = svgEl('path', { fill: pen.hatch('ink'), opacity: 0.5 }, g);
+  const zone = svgEl('path', { fill: pen.hatch('yellow'), opacity: 0.85 }, g);
   const lineA = svgEl('path', { fill: PEN.blue }, g), lineH = svgEl('path', { fill: PEN.red }, g);
   const dotA = svgEl('circle', { r: 4.5, fill: PEN.blue }, g), dotH = svgEl('circle', { r: 4.5, fill: PEN.red }, g);
   pen.after(penMath(g, X1 + 14, py(fA(A1)) + 5, 'A(t)', { class: 'pn-math pn-blue' }));
   pen.after(penMath(g, X1 + 14, py(fH(A1)) + 5, 'H(t)', { class: 'pn-math pn-red' }));
   const cx = px(cross), cy = py(fA(cross));
   const mark = svgEl('g', { opacity: 0, class: 'pn-swap' }, g);
-  svgEl('circle', { cx, cy, r: 9, fill: 'none', stroke: PEN.ink, 'stroke-width': 1.4 }, mark);
+  svgEl('circle', { cx, cy, r: 9, fill: 'none', stroke: PEN.yellow, 'stroke-width': 2.4 }, mark);
   penText(mark, cx + 70, cy + 84, tr(lang, '여기서 뒤바뀐다', 'here they cross'), 'pn-note');
-  const arr = svgEl('path', { d: `M${cx + 64} ${cy + 70}Q${cx + 30} ${cy + 62} ${cx + 10} ${cy + 14}M${cx + 6} ${cy + 24}L${cx + 10} ${cy + 14}L${cx + 18} ${cy + 21}`, fill: 'none', stroke: PEN.ink, 'stroke-width': 1.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mark);
+  const arr = svgEl('path', { d: `M${cx + 64} ${cy + 70}Q${cx + 30} ${cy + 62} ${cx + 10} ${cy + 14}M${cx + 6} ${cy + 24}L${cx + 10} ${cy + 14}L${cx + 18} ${cy + 21}`, fill: 'none', stroke: PEN.yellow, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mark);
   const readout = penMath(g, W - 20, 32, 't = 2022', { 'text-anchor': 'end', class: 'pn-math pn-big' });
   pen.after(readout);
   const hint = pen.after(penText(g, (X0 + X1) / 2, H - 6, tr(lang, '그래프 위를 좌우로 끌어보세요', 'drag across the graph'), 'pn-note pn-c pn-faint'));

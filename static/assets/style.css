@@ -544,27 +544,27 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 /* ================================================================== */
 /* monochrome — "accent": "mono" in site.config.json (default)         */
 /* ================================================================== */
-[data-accent="mono"] { --accent: var(--fg); --accent-2: var(--fg); --accent-ink: var(--bg); }
-[data-accent="mono"] .th-mark .mark { color: var(--bg); }
-[data-accent="mono"] .thumb-tag { color: var(--muted); }
-[data-accent="mono"] .thumb-mark .thumb-tag { color: var(--bg); }
-[data-accent="mono"] .th-graph line { stroke: var(--fg); stroke-opacity: .35; }
-[data-accent="mono"] .th-curve .o { fill: var(--card); stroke: var(--fg); stroke-width: 2; }
-[data-accent="mono"] .bk-glyph { fill: var(--page-ink); }
-[data-accent="mono"] .bk-glyph-s { stroke: var(--page-ink); }
-[data-accent="mono"] .bz-curve { stroke: var(--dim); }
-[data-accent="mono"] .bz-pt.ctl { fill: var(--card); stroke: var(--fg); stroke-width: 3; }
-[data-accent="mono"] .bz-l2, [data-accent="mono"] .bz-m2 { stroke: var(--fg); fill: var(--fg); opacity: .7; }
-[data-accent="mono"] .tp-edge { stroke: var(--fg); stroke-opacity: .55; }
-[data-accent="mono"] .tp-edge.ai { stroke-opacity: .3; stroke-dasharray: 1 6; }
-[data-accent="mono"] .tp-node { fill: var(--muted); }
-[data-accent="mono"] .tk.on { box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
-[data-accent="mono"] .tk-arcs path { stroke: var(--fg); }
-[data-accent="mono"] .kw { color: #dfe2e7; font-weight: 500; } [data-accent="mono"] .fn { color: #b2b7bf; } [data-accent="mono"] .st { color: #8a9099; }
-[data-accent="mono"] .aw-blocks i, [data-accent="mono"] .th-blocks i { background: #dfe2e7; }
-[data-accent="mono"] .illus .stage::before { border-color: var(--line); color: var(--muted); }
-[data-accent="mono"] .lv-bar.after i { background: var(--fg); }
-[data-accent="mono"] ::selection { background: var(--fg); color: var(--bg); }
+:is([data-accent="mono"], [data-accent="hello"]) { --accent: var(--fg); --accent-2: var(--fg); --accent-ink: var(--bg); }
+:is([data-accent="mono"], [data-accent="hello"]) .th-mark .mark { color: var(--bg); }
+:is([data-accent="mono"], [data-accent="hello"]) .thumb-tag { color: var(--muted); }
+:is([data-accent="mono"], [data-accent="hello"]) .thumb-mark .thumb-tag { color: var(--bg); }
+:is([data-accent="mono"], [data-accent="hello"]) .th-graph line { stroke: var(--fg); stroke-opacity: .35; }
+:is([data-accent="mono"], [data-accent="hello"]) .th-curve .o { fill: var(--card); stroke: var(--fg); stroke-width: 2; }
+:is([data-accent="mono"], [data-accent="hello"]) .bk-glyph { fill: var(--page-ink); }
+:is([data-accent="mono"], [data-accent="hello"]) .bk-glyph-s { stroke: var(--page-ink); }
+:is([data-accent="mono"], [data-accent="hello"]) .bz-curve { stroke: var(--dim); }
+:is([data-accent="mono"], [data-accent="hello"]) .bz-pt.ctl { fill: var(--card); stroke: var(--fg); stroke-width: 3; }
+:is([data-accent="mono"], [data-accent="hello"]) .bz-l2, :is([data-accent="mono"], [data-accent="hello"]) .bz-m2 { stroke: var(--fg); fill: var(--fg); opacity: .7; }
+:is([data-accent="mono"], [data-accent="hello"]) .tp-edge { stroke: var(--fg); stroke-opacity: .55; }
+:is([data-accent="mono"], [data-accent="hello"]) .tp-edge.ai { stroke-opacity: .3; stroke-dasharray: 1 6; }
+:is([data-accent="mono"], [data-accent="hello"]) .tp-node { fill: var(--muted); }
+:is([data-accent="mono"], [data-accent="hello"]) .tk.on { box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+:is([data-accent="mono"], [data-accent="hello"]) .tk-arcs path { stroke: var(--fg); }
+:is([data-accent="mono"], [data-accent="hello"]) .kw { color: #dfe2e7; font-weight: 500; } :is([data-accent="mono"], [data-accent="hello"]) .fn { color: #b2b7bf; } :is([data-accent="mono"], [data-accent="hello"]) .st { color: #8a9099; }
+:is([data-accent="mono"], [data-accent="hello"]) .aw-blocks i, :is([data-accent="mono"], [data-accent="hello"]) .th-blocks i { background: #dfe2e7; }
+:is([data-accent="mono"], [data-accent="hello"]) .illus .stage::before { border-color: var(--line); color: var(--muted); }
+:is([data-accent="mono"], [data-accent="hello"]) .lv-bar.after i { background: var(--fg); }
+:is([data-accent="mono"], [data-accent="hello"]) ::selection { background: var(--fg); color: var(--bg); }
 
 /* deploy */
 .dp-rail { stroke: var(--line); stroke-width: 2; stroke-dasharray: 2 6; }
@@ -832,12 +832,11 @@ body::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top
 /* ================================================================== */
 .illus .stage.pen { padding: 0; }
 .pen-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.pn-math { font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif; font-size: 19px; fill: #f3f0e8; }
+.pn-math { font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif; font-size: 19px; fill: #f2f2f0; }
 .pn-math .i { font-family: KaTeX_Math, "Latin Modern Math", "Times New Roman", serif; font-style: italic; }
-.pn-num { font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif; font-size: 13.5px; fill: #8a8f96; }
-.pn-label { font-family: KaTeX_Main, "Iowan Old Style", Palatino, "Nanum Myeongjo", serif; font-size: 17px; font-style: italic; fill: #f3f0e8; letter-spacing: .01em; }
-.pn-note { font-family: KaTeX_Main, "Iowan Old Style", Palatino, "Nanum Myeongjo", serif; font-size: 15px; font-style: italic; fill: #a7abb1; }
-:lang(ko) .pn-label, :lang(ko) .pn-note { font-family: "Nanum Myeongjo", serif; font-style: normal; }
+.pn-num { font-family: var(--hand); font-size: 12.5px; font-weight: 300; fill: #6f6f6b; }
+.pn-label { font-family: var(--hand); font-size: 15px; font-weight: 300; fill: #f2f2f0; }
+.pn-note { font-family: var(--hand); font-size: 13.5px; font-weight: 300; fill: #8c8c88; }
 .pn-c { text-anchor: middle; }
 .pn-sm { font-size: 15px; }
 .pn-big { font-size: 24px; }
@@ -849,3 +848,40 @@ body::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top
 .prose { counter-reset: fig; }
 .prose figure.illus > figcaption::before { counter-increment: fig; content: "Figure " counter(fig) ".\00a0\00a0"; font-family: KaTeX_Main, "Latin Modern Roman", "Times New Roman", serif; font-weight: 700; color: var(--fg); letter-spacing: 0; }
 :lang(ko) .prose figure.illus > figcaption::before { content: "그림 " counter(fig) ".\00a0\00a0"; font-family: inherit; }
+
+/* ================================================================== */
+/* monochrome blog ("accent": "mono") — one ink, one voice             */
+/* ================================================================== */
+:is([data-accent="mono"], [data-accent="hello"]) { --blue: #f2f2f0; --red: #9b9b97; --dot-a: #f2f2f0; --dot-b: #8c8c88; }
+:is([data-accent="mono"], [data-accent="hello"]) body::before { background: radial-gradient(650px 380px at 50% 50%, rgba(255, 255, 255, .06), transparent); }
+:is([data-accent="mono"], [data-accent="hello"]) .h-no { background: rgba(255, 255, 255, .07); color: #c9c9c5; }
+:is([data-accent="mono"], [data-accent="hello"]) .toc li a.on span { color: var(--fg); }
+:is([data-accent="mono"], [data-accent="hello"]) .pn-blue { fill: #f2f2f0; } :is([data-accent="mono"], [data-accent="hello"]) .pn-red { fill: #9b9b97; }
+:is([data-accent="mono"], [data-accent="hello"]) .prose a { text-decoration-color: rgba(255, 255, 255, .35); }
+:is([data-accent="mono"], [data-accent="hello"]) .tl-head-dot { background: var(--fg); box-shadow: 0 0 0 5px rgba(255, 255, 255, .12); }
+:is([data-accent="mono"], [data-accent="hello"]) .tl-now, :is([data-accent="mono"], [data-accent="hello"]) .tl-now::after { color: var(--fg); background: none; }
+:is([data-accent="mono"], [data-accent="hello"]) .tl-now::after { background: var(--fg); }
+:is([data-accent="mono"], [data-accent="hello"]) .dg-accent { stroke: var(--fg); }
+.prose figure.illus > figcaption::before { font-family: inherit; font-weight: 600; }
+
+/* ================================================================== */
+/* online picture book — monoline hand, white on black, grey around it */
+/* ================================================================== */
+:root { --hand: "Playwrite US Trad", "Gamja Flower", cursive; }
+:lang(ko) { --hand: "Gamja Flower", "Playwrite US Trad", cursive; }
+:lang(ko) .pn-label { font-size: 21px; font-weight: 400; }
+:lang(ko) .pn-note { font-size: 18.5px; font-weight: 400; }
+:lang(ko) .pn-num { font-size: 16px; font-weight: 400; }
+.brand span { font-family: "Playwrite US Trad", cursive; font-weight: 300; font-size: .86em; letter-spacing: 0; }
+.prose figure.illus > figcaption::before { font-family: var(--hand); font-weight: 400; }
+:lang(en) .prose figure.illus > figcaption::before { font-weight: 300; font-size: .92em; }
+
+/* thick, round monoline — like "hello" */
+.pn-label, .pn-note, .pn-num { stroke: currentColor; stroke-width: .55; stroke-linejoin: round; paint-order: stroke; }
+.pn-label { color: #f2f2f0; } .pn-note { color: #8c8c88; } .pn-num { color: #6f6f6b; }
+.brand span { font-weight: 400; text-shadow: .4px 0 currentColor, -.4px 0 currentColor, 0 .4px currentColor, 0 -.4px currentColor; }
+
+/* "hello" accent: chrome stays monochrome, figures speak in colour */
+[data-accent="hello"] { --dot-a: #6b8cf0; --dot-b: #f2665a; }
+[data-accent="hello"] .pn-blue { fill: #6b8cf0; color: #6b8cf0; } [data-accent="hello"] .pn-red { fill: #f2665a; color: #f2665a; }
+[data-accent="hello"] .pn-swap .pn-note { fill: #f5c932; color: #f5c932; }
