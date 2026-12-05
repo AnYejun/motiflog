@@ -1216,119 +1216,76 @@ function penPlot(pen, lang) {
 }
 
 
-/* pen: tokenizer — a sentence is written, cut into tokens, and the tokens look at each other */
-function penTokens(pen, lang) {
-  const { g, svg, st } = pen;
-  const W = 720, TOP = 64, ROW = 196, LINE = 64;
+/* tokenizer — Apple-clean: type a sentence, watch it part into tokens; hover one to see what it attends to */
+function tokenizer(fig, lang) {
+  const st = stage(fig);
+  st.classList.add('tkz');
   const tokenize = (s) => {
     const out = [];
     s.trim().split(/\s+/).filter(Boolean).forEach((w) => {
       const ko = /[가-힣]/.test(w), chars = [...w], size = ko ? 2 : 4;
-      if (chars.length <= (ko ? 2 : 5)) out.push(w);
-      else for (let k = 0; k < chars.length; k += size) out.push(chars.slice(k, k + size).join(''));
+      const parts = chars.length <= (ko ? 2 : 5) ? [w] : Array.from({ length: Math.ceil(chars.length / size) }, (_, k) => chars.slice(k * size, k * size + size).join(''));
+      parts.forEach((p, k) => out.push({ t: p, end: k === parts.length - 1 }));
     });
-    return out.slice(0, 14);
+    return out.slice(0, 24);
   };
   const hash = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619); return (h >>> 0) % 50257; };
   const score = (a, b, i, j) => {
     const A = new Set([...a.toLowerCase()]), B = new Set([...b.toLowerCase()]);
     return 0.6 * ([...B].filter((c) => A.has(c)).length / Math.max(A.size, B.size, 1)) + 0.4 * Math.exp(-Math.abs(i - j) / 2.2);
   };
-  const arcs = svgEl('g', {}, g), caps = svgEl('g', {}, g), words = svgEl('g', {}, g), cuts = svgEl('g', {}, g);
-  const read = penText(g, W / 2, 330, '', 'pn-note pn-c');
-  const box = document.createElement('label');
-  box.className = 'pn-tk-input';
-  box.innerHTML = '<input type="text" spellcheck="false" aria-label="Type a sentence"><span>type</span>';
-  st.appendChild(box);
-  const input = box.querySelector('input');
-  input.value = tr(lang, '아침 산책을 영화처럼 만들어줘', 'make my morning walk feel like a film');
-
-  let T = [], cur = 0, t0 = 0, lastUser = 0, raf = 0, nextFocus = 0;
-  const ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
-  function build(animate) {
-    [arcs, caps, words, cuts].forEach((e) => e.replaceChildren());
+  st.innerHTML = `
+    <input class="tkz-in" type="text" spellcheck="false" autocomplete="off" aria-label="${tr(lang, '문장 입력', 'Type a sentence')}">
+    <div class="tkz-row" aria-live="polite"></div>
+    <div class="tkz-foot"><span class="tkz-n"><b>0</b> tokens</span><span class="tkz-sep"></span><span class="tkz-c"><b>0</b> characters</span><span class="tkz-hint"></span></div>`;
+  const input = st.querySelector('.tkz-in'), row = st.querySelector('.tkz-row');
+  const nEl = st.querySelector('.tkz-n b'), cEl = st.querySelector('.tkz-c b'), hint = st.querySelector('.tkz-hint');
+  input.value = tr(lang, '아침 산책을 영화처럼 만들어줘', 'Make my morning walk feel like a film');
+  input.placeholder = tr(lang, '아무 문장이나 써보세요', 'Type anything');
+  let T = [], cur = -1, lastUser = 0, shown = false;
+  const count = (el, to) => {
+    const from = +el.textContent || 0, t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / 500); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    reduced ? (el.textContent = to) : requestAnimationFrame(step);
+  };
+  function render(split) {
     const toks = tokenize(input.value);
-    // sentence layout (start positions) — tokens of a word sit flush, words get a space
-    const meas = (str) => { const e = penText(words, 0, -999, str, 'pn-label pn-tk'); const w = e.getComputedTextLength(); e.remove(); return w; };
-    const space = meas('a a') - meas('aa');
-    T = toks.map((t, i) => ({ t, w: meas(t), i, color: PEN.hue[i % PEN.hue.length] }));
-    let sx = 0; const raw = input.value.trim().split(/\s+/); let wi = 0, acc = '';
-    T.forEach((k) => { k.sx = sx; sx += k.w; acc += k.t; if (acc === raw[wi]) { sx += space; wi++; acc = ''; } });
-    const total = sx - space, off = (W - total) / 2;
-    T.forEach((k) => (k.sx += off));
-    // capsule rows
-    const PAD = 16, GAP = 12, MAXW = 660, rows = [[]]; let rw = 0;
-    T.forEach((k) => { const cw = k.w + PAD * 2; if (rw + cw > MAXW && rows.at(-1).length) { rows.push([]); rw = 0; } rows.at(-1).push(k); rw += cw + GAP; });
-    rows.forEach((r, ri) => {
-      const width = r.reduce((a, k) => a + k.w + PAD * 2, 0) + GAP * (r.length - 1);
-      let x = (W - width) / 2;
-      r.forEach((k) => { k.cx = x; k.cy = ROW + ri * LINE; k.cw = k.w + PAD * 2; x += k.cw + GAP; });
-    });
-    T.forEach((k) => {
-      k.cap = svgEl('rect', { x: k.cx, y: k.cy - 24, width: k.cw, height: 38, rx: 19, fill: 'none', stroke: k.color, 'stroke-width': 3, 'stroke-linecap': 'round' }, caps);
-      const per = 2 * (k.cw + 38); k.per = per;
-      k.cap.setAttribute('stroke-dasharray', `${per} ${per}`);
-      k.txt = penText(words, k.sx, TOP, k.t, 'pn-label pn-tk');
-      k.id = penText(caps, k.cx + k.cw / 2, k.cy + 34, String(hash(k.t)), 'pn-num pn-c');
-      k.cut = svgEl('path', { d: `M${f1(k.sx - 2)} ${TOP - 26}l0 34`, stroke: PEN.dim, 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none' }, cuts);
-    });
-    t0 = animate && !reduced ? performance.now() : performance.now() - 1e5;
-    nextFocus = 0; cur = 0;
-    loop();
+    row.replaceChildren(...toks.map((k, i) => {
+      const el = document.createElement('span');
+      el.className = 'tkz-t' + (k.end ? ' end' : '');
+      el.style.setProperty('--c', PEN.hue[i % PEN.hue.length]);
+      el.style.setProperty('--i', i);
+      el.innerHTML = `<span class="tx"></span><span class="id">${hash(k.t)}</span>`;
+      el.firstChild.textContent = k.t;
+      el.addEventListener('pointerenter', () => { lastUser = Date.now(); focus(i); });
+      return el;
+    }));
+    T = toks;
+    row.classList.toggle('split', split);
+    count(nEl, split ? toks.length : 0);
+    count(cEl, [...input.value.trim()].length);
+    cur = -1; hint.textContent = '';
   }
   function focus(i) {
-    if (!T.length) return;
-    cur = i = clamp(i, 0, T.length - 1);
-    arcs.replaceChildren();
-    const sc = T.map((k, j) => (j === i ? 0 : score(T[i].t, k.t, i, j))), max = Math.max(...sc, 0.001);
-    let best = -1;
-    T.forEach((k, j) => {
-      const s = j === i ? 1 : sc[j] / max;
-      k.txt.style.opacity = (0.35 + 0.65 * s).toFixed(2);
-      k.cap.setAttribute('stroke-width', j === i ? 4 : 3);
-      if (j === i || s < 0.15) return;
-      if (best < 0 || sc[j] > sc[best]) best = j;
-      const a = [T[i].cx + T[i].cw / 2, T[i].cy - 26], c = [k.cx + k.cw / 2, k.cy - 26];
-      const h = 22 + Math.abs(c[0] - a[0]) * 0.28;
-      const d = `M${f1(a[0])} ${f1(a[1])}Q${f1((a[0] + c[0]) / 2)} ${f1(Math.min(a[1], c[1]) - h)} ${f1(c[0])} ${f1(c[1])}`;
-      const p = svgEl('path', { d, fill: 'none', stroke: T[i].color, 'stroke-width': (1.6 + 3 * s).toFixed(2), 'stroke-linecap': 'round', opacity: (0.25 + 0.75 * s).toFixed(2) }, arcs);
-      const len = p.getTotalLength();
-      p.style.strokeDasharray = `${len} ${len}`; p.style.strokeDashoffset = reduced ? 0 : len;
-      if (!reduced) requestAnimationFrame(() => { p.style.transition = `stroke-dashoffset .7s cubic-bezier(.3,.7,.2,1) ${(Math.abs(j - i) * 0.05).toFixed(2)}s`; p.style.strokeDashoffset = 0; });
-    });
-    read.textContent = best < 0 ? '' : `“${T[i].t}”  →  “${T[best].t}”   ${sc[best].toFixed(2)}`;
+    cur = i;
+    const els = [...row.children];
+    if (i < 0) { els.forEach((e) => { e.style.removeProperty('--a'); e.classList.remove('on'); }); hint.textContent = ''; return; }
+    const sc = T.map((k, j) => (j === i ? 1 : score(T[i].t, k.t, i, j))), max = Math.max(...sc.filter((_, j) => j !== i), 0.001);
+    els.forEach((e, j) => { e.style.setProperty('--a', j === i ? 1 : (0.12 + 0.88 * sc[j] / max).toFixed(2)); e.classList.toggle('on', j === i); });
+    hint.textContent = tr(lang, `“${T[i].t}”이(가) 보는 곳`, `what “${T[i].t}” attends to`);
   }
-  function loop() {
-    if (raf) return;
-    const frame = (now) => {
-      raf = 0;
-      const t = (now - t0) / 1000;
-      const write = ease(t / 1.1), cutK = ease((t - 1.15) / 0.4), drop = (k) => ease((t - 1.7 - k.i * 0.06) / 0.7), capK = (k) => ease((t - 2.1 - k.i * 0.06) / 0.6);
-      // sentence: written left to right
-      T.forEach((k) => {
-        const reveal = clamp((write * (W - 20) - (k.sx - 20)) / Math.max(k.w, 1), 0, 1);
-        const m = drop(k);
-        k.txt.setAttribute('transform', `translate(${f1(lerp(0, k.cx + PAD() - k.sx, m))} ${f1(lerp(0, k.cy - TOP, m))})`);
-        k.txt.style.clipPath = m > 0 ? 'none' : `inset(-40% ${((1 - reveal) * 100).toFixed(1)}% -40% 0)`;
-        k.cut.style.opacity = (cutK * (1 - m)).toFixed(2);
-        k.cap.setAttribute('stroke-dashoffset', f1(k.per * (1 - capK(k))));
-        k.id.style.opacity = capK(k).toFixed(2);
-      });
-      if (t > 2.9 && nextFocus === 0) { nextFocus = 1; focus(0); }
-      if (t < 3.2) raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-  }
-  const PAD = () => 16;
-  input.addEventListener('input', () => { lastUser = Date.now(); build(false); focus(0); });
-  svg.addEventListener('pointermove', (e) => {
-    const p = pen.point(e);
-    const k = T.find((k) => p.x >= k.cx && p.x <= k.cx + k.cw && Math.abs(p.y - (k.cy - 5)) < 26);
-    if (k && k.i !== cur) { lastUser = Date.now(); focus(k.i); }
+  row.addEventListener('pointerleave', () => focus(-1));
+  input.addEventListener('input', () => { lastUser = Date.now(); render(true); });
+  render(false);
+  onVisible(st, (v) => {
+    if (!v || shown) return;
+    shown = true;
+    document.fonts.ready.then(() => setTimeout(() => { row.classList.add('split'); count(nEl, T.length); }, reduced ? 0 : 700));
   });
-  let started = false;
-  onVisible(st, (v) => { if (v && !started) { started = true; document.fonts.ready.then(() => build(true)); } });
-  if (!reduced) setInterval(() => { if (pen.visible && T.length && Date.now() - lastUser > 5000 && nextFocus) focus((cur + 1) % T.length); }, 1900);
+  if (!reduced) setInterval(() => {
+    if (!shown || !T.length || Date.now() - lastUser < 6000 || document.activeElement === input) return;
+    focus(cur + 1 >= T.length ? -1 : cur + 1);
+  }, 1800);
 }
 
 /* pen: say it to Claude → a post with a figure → published */
@@ -1357,9 +1314,10 @@ function penTalk(pen, lang) {
 
 function pen(fig, lang) {
   const v = fig.dataset.variant || 'chess';
-  const size = { chess: [720, 400], plot: [720, 420], tokens: [720, 350], talk: [720, 300] }[v] || [720, 400];
+  if (v === 'tokens') return tokenizer(fig, lang);
+  const size = { chess: [720, 400], plot: [720, 420], talk: [720, 300] }[v] || [720, 400];
   const p = penCanvas(fig, size[0], size[1], tr(lang, '펜으로 그린 그림', 'A pen drawing'));
-  ({ chess: penChess, plot: penPlot, tokens: penTokens, talk: penTalk })[v]?.(p, lang);
+  ({ chess: penChess, plot: penPlot, talk: penTalk })[v]?.(p, lang);
 }
 
 export const illustrations = { field, dots, unbundle, diagram, codex, tokens, line, topology, leverage, deploy, pen };

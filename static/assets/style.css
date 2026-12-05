@@ -899,3 +899,26 @@ body::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; top
 .pn-tk-input input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--fg); font: 400 18px var(--hand); }
 :lang(ko) .pn-tk-input input { font-size: 22px; }
 .pn-tk-input span { font: 500 11px "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #5f5f5c; }
+
+/* tokenizer — clean, Apple-like */
+.stage.tkz { padding: 28px 0 8px; text-align: center; --tk-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard Variable", Pretendard, Inter, system-ui, sans-serif; }
+.tkz-in { display: block; width: 100%; background: none; border: 0; outline: 0; text-align: center; color: rgba(242,242,240,.42); font: 500 17px/1.4 var(--tk-font); letter-spacing: -.01em; caret-color: #f2f2f0; transition: color .3s; }
+.tkz-in:focus, .tkz-in:hover { color: rgba(242,242,240,.8); }
+.tkz-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; row-gap: 6px; max-width: 640px; margin: 26px auto 0; min-height: 96px; font: 600 34px/1.15 var(--tk-font); letter-spacing: -.025em; }
+:lang(ko) .tkz-row { font-size: 32px; letter-spacing: -.035em; }
+.tkz-t { --a: 1; position: relative; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0; border-radius: 14px; color: #f2f2f0; cursor: default;
+  transition: margin .7s cubic-bezier(.2,.9,.25,1) calc(var(--i) * 28ms), padding .7s cubic-bezier(.2,.9,.25,1) calc(var(--i) * 28ms), background-color .5s ease calc(var(--i) * 28ms), color .5s ease calc(var(--i) * 28ms), opacity .35s ease, transform .35s cubic-bezier(.2,.9,.25,1); }
+.tkz-t.end { margin-right: .26em; }
+.tkz-t .tx { white-space: pre; }
+.tkz-t .id { height: 0; overflow: hidden; opacity: 0; font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .02em; color: rgba(242,242,240,.4); transition: opacity .5s ease calc(.25s + var(--i) * 28ms), height .7s cubic-bezier(.2,.9,.25,1) calc(var(--i) * 28ms); }
+.tkz-row.split .tkz-t { margin: 0 4px; padding: 6px 13px 7px; color: color-mix(in srgb, var(--c) 55%, white); background-color: color-mix(in srgb, var(--c) calc(var(--a) * 18%), transparent); opacity: calc(.3 + var(--a) * .7); }
+.tkz-row.split .tkz-t .id { height: 20px; padding-top: 7px; opacity: 1; }
+.tkz-row.split .tkz-t.on { transform: translateY(-3px); background-color: color-mix(in srgb, var(--c) 30%, transparent); }
+.tkz-row.split .tkz-t.on .id { color: color-mix(in srgb, var(--c) 70%, white); }
+.tkz-foot { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 26px; font: 500 12px/1 var(--tk-font); color: rgba(242,242,240,.42); }
+.tkz-foot b { font-weight: 600; color: #f2f2f0; font-variant-numeric: tabular-nums; }
+.tkz-sep { width: 3px; height: 3px; border-radius: 50%; background: rgba(242,242,240,.3); }
+.tkz-hint { position: absolute; left: 0; right: 0; margin-top: 44px; font-size: 12px; color: rgba(242,242,240,.42); min-height: 1em; }
+.tkz-foot { position: relative; }
+[data-accent="mono"] .tkz-t { --c: #f2f2f0 !important; }
+@media (max-width: 640px) { .tkz-row { font-size: 24px !important; } .tkz-t .id { font-size: 10px; } .tkz-row.split .tkz-t { margin: 0 3px; padding: 5px 9px 6px; } }
